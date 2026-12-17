@@ -10,7 +10,7 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - name: Clone Repository
-        run: git clone --depth 1 https://github.com{{ github.repository }}.git .
+        run: git clone --depth 1 https://github.com .
       - uses: dtolnay/rust-toolchain@stable
         with:
           targets: wasm32-unknown-unknown
