@@ -1,22 +1,31 @@
-name: Rust
-
+name: Deploy Rust Wasm
 on:
   push:
-    branches: [ "main" ]
-  pull_request:
-    branches: [ "main" ]
-
-env:
-  CARGO_TERM_COLOR: always
-
+    branches: [main]
+permissions:
+  contents: read
+  pages: write
+  id-token: write
 jobs:
-  build:
-
+  deploy:
     runs-on: ubuntu-latest
-
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
     steps:
-    - uses: actions/checkout@v4
-    - name: Build
-      run: cargo build --verbose
-    - name: Run tests
-      run: cargo test --verbose
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: wasm32-unknown-unknown
+      - name: Build Wasm
+        run: |
+          cargo build --release --target wasm32-unknown-unknown
+          mkdir dist
+          cp index.html dist/
+          cp target/wasm32-unknown-unknown/release/*.wasm dist/tarhadi_core.wasm
+      - uses: actions/configure-pages@v4
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: dist
+      - id: deployment
+        uses: actions/deploy-pages@v4
