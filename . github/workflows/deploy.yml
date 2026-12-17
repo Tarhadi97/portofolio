@@ -1,7 +1,7 @@
 name: Bare-Metal Rust Wasm Deploy
 on:
   push:
-    branches: [ main ]
+    branches: [ utama ]
 permissions:
   contents: read
   pages: write
@@ -11,6 +11,8 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+        with:
+          ref: utama
       - uses: dtolnay/rust-toolchain@stable
         with:
           targets: wasm32-unknown-unknown
