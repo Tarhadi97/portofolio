@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0">
+<meta http-equiv="X-Content-Type-Options" content="nosniff">
+<meta name="referrer" content="no-referrer">
+<title>Tarhadi — Bare-Metal Rust &amp; Operations Architect</title>
+<style>
+  :root {
+    --bg: #04060e; --card: rgba(15, 23, 42, 0.85);
+    --cyan: #00f5d4; --purple: #9b5de5; --pink: #f15bb5; --gold: #fee440;
+    --text: #f8fafc; --muted: #94a3b8; --border: rgba(255, 255, 255, 0.14);
+  }
+  * { margin: 0; padding: 0; box-sizing: border-box; font-family: -apple-system, sans-serif; }
+  body {
+    background: var(--bg);
+    background-image: radial-gradient(circle at 15% 10%, rgba(155, 93, 229, 0.28) 0%, transparent 45%),
+                      radial-gradient(circle at 85% 30%, rgba(0, 245, 212, 0.22) 0%, transparent 45%);
+    color: var(--text); padding: 28px 16px 60px; display: flex; justify-content: center;
+  }
+  a { text-decoration: none; color: inherit; }
+  .wrap { width: 100%; max-width: 440px; display: flex; flex-direction: column; gap: 22px; }
+  .hero { text-align: center; }
+  .orb {
+    width: 74px; height: 74px; margin: 0 auto 14px; border-radius: 22px; padding: 2px;
+    background: linear-gradient(135deg, var(--cyan), var(--purple), var(--pink));
+    box-shadow: 0 0 28px rgba(0, 245, 212, 0.35);
+  }
+  .orb-in { width: 100%; height: 100%; background: #070b19; border-radius: 20px; display: flex; align-items: center; justify-content: center; }
+  .pill { display: inline-block; padding: 4px 12px; border-radius: 50px; font-size: 10.5px; font-weight: 700; background: rgba(0, 245, 212, 0.12); border: 1px solid rgba(0, 245, 212, 0.4); color: var(--cyan); margin-bottom: 8px; text-transform: uppercase; }
+  h1 { font-size: 28px; font-weight: 900; background: linear-gradient(90deg, #fff, var(--cyan), var(--pink)); -webkit-background-clip: text; -webkit-text-fill-color: transparent; margin-bottom: 6px; }
+  .bio { font-size: 12.5px; color: var(--muted); line-height: 1.55; }
+  .telemetry { background: var(--card); border: 1px solid var(--cyan); border-radius: 12px; padding: 10px; font-family: monospace; font-size: 11px; color: var(--cyan); text-align: center; }
+  .sec-title { font-size: 11.5px; font-weight: 800; letter-spacing: 1.2px; text-transform: uppercase; color: var(--cyan); margin-bottom: 10px; border-bottom: 1px solid var(--border); padding-bottom: 5px; }
+  .box { background: var(--card); border: 1px solid var(--border); border-radius: 16px; padding: 16px; }
+  input { width: 100%; background: #03050c; border: 1px solid var(--border); color: #fff; padding: 10px; border-radius: 8px; font-size: 12.5px; margin-bottom: 8px; }
+  .btn-row { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  .btn { padding: 10px; border: none; border-radius: 8px; font-weight: 800; font-size: 12px; cursor: pointer; background: linear-gradient(90deg, var(--cyan), var(--purple)); color: #04060e; }
+  .btn-purge { background: #1e293b; color: var(--pink); border: 1px solid var(--pink); }
+  .console { margin-top: 10px; background: #02040a; border: 1px solid var(--border); padding: 10px; border-radius: 8px; font-family: monospace; font-size: 11px; color: var(--gold); word-break: break-all; line-height: 1.4; }
+  .card { background: var(--card); border: 1px solid var(--border); border-radius: 14px; padding: 14px; margin-bottom: 10px; border-left: 3px solid var(--pink); }
+  .card h3 { font-size: 14px; margin-bottom: 2px; }
+  .card small { color: var(--gold); font-size: 11px; display: block; margin-bottom: 5px; }
+  .card p { font-size: 12px; color: var(--muted); line-height: 1.45; }
+  .link { background: var(--card); border: 1px solid var(--border); border-radius: 14px; padding: 14px; display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; }
+  .link:active { border-color: var(--cyan); }
+</style>
+</head>
+<body>
+
+<div class="wrap">
+  <header class="hero">
+    <div class="orb"><div class="orb-in">
+      <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="#00f5d4" stroke-width="1.8"><polygon points="12 2 2 7 12 12 22 7 12 2"/><polyline points="2 17 12 22 22 17"/><polyline points="2 12 12 17 22 12"/></svg>
+    </div></div>
+    <div class="pill">Bare-Metal Rust &amp; Operations</div>
+    <h1>Tarhadi</h1>
+    <p class="bio">7+ tahun spesialis Material Control &amp; Production Operations, memadukan disiplin manufaktur dengan rekayasa sistem keamanan tingkat rendah.</p>
+  </header>
+
+  <div class="telemetry" id="wasm-stat">Memuat Biner Bare-Metal WebAssembly...</div>
+
+  <section>
+    <div class="sec-title">🔬 Raw Linear Memory &amp; AI Prompt Lab</div>
+    <div class="box">
+      <input type="text" id="raw-in" value="Optimasi Material Control PCB dengan AI" placeholder="Ketik instruksi (maks 256 byte)...">
+      <div class="btn-row">
+        <button class="btn" id="btn-seal">⚡ Proses di Memori Rust</button>
+        <button class="btn btn-purge" id="btn-wipe">🔥 Purge RAM (0x00)</button>
+      </div>
+      <div class="console" id="mem-out">Menunggu injeksi byte ke bus memori...</div>
+    </div>
+  </section>
+
+  <section>
+    <div class="sec-title">Experience &amp; Education</div>
+    <div class="card">
+      <h3>Universitas Selamat Sri</h3>
+      <small>S1 Teknik Informatika • Level Commander (2025 - Sekarang)</small>
+      <p>Algoritma, sistem operasi, arsitektur web aman, dan koordinator angkatan Teknik Informatika.</p>
+    </div>
+    <div class="card" style="border-left-color:var(--cyan);">
+      <h3>PT. VOK Electrical &amp; PT. Borine Technology</h3>
+      <small>Production &amp; Material Control Specialist (2024 - Sekarang)</small>
+      <p>Pengendalian komponen elektronik (PCB, kabel), presisi proses ISO-POL, dan pelaporan data produksi.</p>
+    </div>
+    <div class="card" style="border-left-color:var(--purple);">
+      <h3>PT. Arai Rubber Seal Indonesia</h3>
+      <small>Site Foreman &amp; Packaging Lead (2018 - 2023)</small>
+      <p>Memimpin tim lini produksi, kepatuhan standar QC &amp; K3, serta manajemen inventaris selama 5+ tahun.</p>
+    </div>
+  </section>
+
+  <section>
+    <div class="sec-title">Verified Profiles</div>
+    <a class="link" href="https://linkedin.com" target="_blank" rel="noopener noreferrer">
+      <div><strong>LinkedIn</strong><br><small style="color:var(--muted)">https://linkedin.com</small></div>
+      <span style="color:var(--cyan)">↗</span>
+    </a>
+    <a class="link" href="https://wa.me" target="_blank" rel="noopener noreferrer">
+      <div><strong>WhatsApp</strong><br><small style="color:var(--muted)">0813-3037-9434</small></div>
+      <span style="color:var(--cyan)">↗</span>
+    </a>
+    <a class="link" href="https://instagram.com" target="_blank" rel="noopener noreferrer">
+      <div><strong>Instagram</strong><br><small style="color:var(--muted)">@tarhadi97</small></div>
+      <span style="color:var(--cyan)">↗</span>
+    </a>
+  </section>
+</div>
+
+<script>
+"use strict";
+if (window.top !== window.self) { document.body.innerHTML = "BLOCKED"; }
+
+let wasmExports = null;
+const encoder = new TextEncoder();
+const decoder = new TextDecoder();
+
+async function bootBareMetal() {
+  const stat = document.getElementById("wasm-stat");
+  try {
+    const res = await fetch("./tarhadi_core.wasm");
+    const bytes = await res.arrayBuffer();
+    const { instance } = await WebAssembly.instantiate(bytes, {});
+    wasmExports = instance.exports;
+    stat.textContent = "🛡️ BARE-METAL RUST #![no_std] ACTIVE • 256B BUS READY";
+  } catch (e) {
+    stat.textContent = "⚠️ AKTIFKAN GITHUB PAGES UNTUK MEMUAT BINER .WASM";
+  }
+}
+
+document.getElementById("btn-seal").onclick = () => {
+  const out = document.getElementById("mem-out");
+  if (!wasmExports) {
+    out.textContent = "Biner .wasm belum siap. Pastikan tab Actions GitHub sudah centang hijau.";
+    return;
+  }
+  const teks = document.getElementById("raw-in").value;
+  const encoded = encoder.encode(teks);
+  const ptr = wasmExports.alloc_bus();
+  const memView = new Uint8Array(wasmExports.memory.buffer, ptr, 256);
+
+  wasmExports.purge_memory();
+  const len = Math.min(encoded.length, 256);
+  memView.set(encoded.subarray(0, len));
+
+  const entropy = BigInt(Math.floor(Math.random() * 1e15));
+  const hash = wasmExports.quantum_seal_and_sanitize(len, entropy);
+  const sanitized = decoder.decode(memView.subarray(0, len));
+
+  out.innerHTML = `<b>[PTR: 0x${ptr.toString(16).toUpperCase()}]</b><br>• Sanitized RAM: ${sanitized}<br>• 64-Bit Hash: 0x${BigInt.asUintN(64, hash).toString(16).toUpperCase()}<br>• AI Prompt: Bertindaklah sebagai Senior Specialist untuk "${sanitized}".`;
+};
+
+document.getElementById("btn-wipe").onclick = () => {
+  if (!wasmExports) return;
+  wasmExports.purge_memory();
+  document.getElementById("raw-in").value = "";
+  document.getElementById("mem-out").textContent = "🔥 MEMORY PURGED: Seluruh 256-byte RAM ditimpa 0x00 (write_volatile).";
+};
+
+bootBareMetal();
+</script>
+</body>
+</html>
