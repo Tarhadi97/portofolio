@@ -1,6 +1,7 @@
-name: Bare-Metal Rust Wasm Deploy
+name: Deploy Rust Wasm
 on:
   push:
+  workflow_dispatch:
 permissions:
   contents: read
   pages: write
@@ -9,19 +10,14 @@ jobs:
   build:
     runs-on: ubuntu-latest
     steps:
-      - name: Sync Latest Commit
-        run: |
-          git init
-          git remote add origin "$GITHUB_SERVER_URL/$GITHUB_REPOSITORY.git"
-          git fetch --depth 1 origin "$GITHUB_SHA"
-          git checkout FETCH_HEAD
+      - uses: actions/checkout@v4
       - uses: dtolnay/rust-toolchain@stable
         with:
           targets: wasm32-unknown-unknown
-      - name: Compile Bare-Metal Wasm
+      - name: Build Wasm
         run: |
           cargo build --release --target wasm32-unknown-unknown
-          cp target/wasm32-unknown-unknown/release/tarhadi_core.wasm ./tarhadi_core.wasm
+          cp target/wasm32-unknown-unknown/release/*.wasm ./tarhadi_core.wasm
       - uses: actions/configure-pages@v4
       - uses: actions/upload-pages-artifact@v3
         with:
