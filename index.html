@@ -155,6 +155,20 @@
     font:800 16px var(--serif);color:var(--accent-ink);background:linear-gradient(135deg,var(--accent2),var(--accent));box-shadow:0 10px 26px rgba(0,0,0,.35);transition:transform .2s}
   .fab:hover{transform:scale(1.07)}
   .fab[hidden]{display:none}
+  .wcmodal{position:fixed;inset:0;z-index:50;display:grid;place-items:center;padding:18px;background:rgba(5,10,8,.72);backdrop-filter:blur(4px)}
+  .wcmodal[hidden]{display:none}
+  .wcbox{position:relative;width:min(340px,100%);background:var(--card);border:1px solid color-mix(in srgb,var(--accent) 50%,var(--line));border-radius:24px;padding:26px 22px 22px;text-align:center;box-shadow:0 24px 60px rgba(0,0,0,.45)}
+  .wcbox h3{font:700 20px var(--serif);margin:0 0 14px;padding:0 34px}
+  .wcbox img{display:block;margin:0 auto 12px;width:240px;max-width:100%;height:auto;background:#fff;padding:10px;border-radius:16px;image-rendering:pixelated}
+  .wcbox p{color:var(--muted);font-size:14px;margin:0 0 16px}
+  .wcx{position:absolute;top:10px;right:12px;width:36px;height:36px;border-radius:50%;border:1px solid var(--line);background:var(--bg);color:var(--text);font:400 22px/1 var(--sans);cursor:pointer}
+  .emaddr{font:600 16px ui-monospace,Menlo,Consolas,monospace;color:var(--text)!important;margin:0 0 16px!important;overflow-wrap:anywhere}
+  .emlist{display:grid;gap:10px}
+  .emlist .btn{justify-content:center;width:100%}
+  .idrow{display:grid;gap:6px;justify-items:center;margin:0 0 14px}
+  .idrow small{color:var(--muted)}
+  .idrow b{font:700 18px ui-monospace,Menlo,Consolas,monospace;overflow-wrap:anywhere}
+  @media print{.wcmodal{display:none!important}}
   @media (prefers-reduced-motion:reduce){ *{animation:none!important;transition:none!important} .reveal{opacity:1;transform:none} html{scroll-behavior:auto} }
   @media print{
     nav,.top,.dot,.btns,.fab{display:none!important}
@@ -164,9 +178,157 @@
     section::before,header.hero::before{display:none}
     .reveal{opacity:1;transform:none}
   }
+
+  /* ================= WARNA / COLOR LAYER ================= */
+  :root{ --c1:#2dd4bf; --c2:#ff7a59; --c3:#9b8cff; --c4:#38bdf8; }
+  @media (prefers-color-scheme: light){ :root{ --c1:#0f9d8a; --c2:#e0552f; --c3:#6d4fe0; --c4:#0b7cc2; } }
+
+  /* hero */
+  header.hero::before{background:
+    radial-gradient(560px 300px at 15% 20%,color-mix(in srgb,var(--accent) 22%,transparent),transparent 70%),
+    radial-gradient(460px 260px at 90% 10%,color-mix(in srgb,var(--c3) 20%,transparent),transparent 70%),
+    radial-gradient(520px 260px at 80% 75%,color-mix(in srgb,var(--c1) 16%,transparent),transparent 70%),
+    radial-gradient(420px 220px at 5% 85%,color-mix(in srgb,var(--c2) 14%,transparent),transparent 70%)}
+  h1 em{background:linear-gradient(100deg,var(--accent2),var(--c2) 50%,var(--c3));-webkit-background-clip:text;background-clip:text}
+  .mono{border:2.5px solid transparent;background:linear-gradient(var(--card),var(--card)) padding-box,conic-gradient(var(--accent),var(--c2),var(--c3),var(--c4),var(--c1),var(--accent)) border-box;box-shadow:var(--shadow)}
+  section::before{background:linear-gradient(90deg,transparent,var(--c1),var(--accent),var(--c2),var(--c3),transparent);opacity:.65}
+  .eyebrow::before{background:linear-gradient(90deg,var(--c1),var(--accent));height:2px;border-radius:2px}
+
+  /* stats */
+  .stats .stat:nth-child(1){--k:var(--c1)} .stats .stat:nth-child(2){--k:var(--c4)}
+  .stats .stat:nth-child(3){--k:var(--c3)} .stats .stat:nth-child(4){--k:var(--c2)}
+  .stat{border-top:3px solid var(--k,var(--accent));background:linear-gradient(180deg,color-mix(in srgb,var(--k,var(--accent)) 10%,var(--card)),var(--card))}
+  .stat b{color:color-mix(in srgb,var(--k,var(--accent)) 82%,var(--text))}
+
+  /* cards: about, vision, strengths */
+  .grid .card:nth-child(4n+1){--k:var(--c1)} .grid .card:nth-child(4n+2){--k:var(--c4)}
+  .grid .card:nth-child(4n+3){--k:var(--c3)} .grid .card:nth-child(4n+4){--k:var(--c2)}
+  .grid .card{border-top:3px solid color-mix(in srgb,var(--k,var(--accent)) 75%,var(--line));background:linear-gradient(180deg,color-mix(in srgb,var(--k,var(--accent)) 7%,var(--card)),var(--card));transition:transform .25s,box-shadow .25s}
+  .grid .card:hover{transform:translateY(-3px)}
+  .grid .card .ico{background:color-mix(in srgb,var(--k,var(--accent)) 22%,transparent);border-color:color-mix(in srgb,var(--k,var(--accent)) 60%,transparent)}
+
+  /* vision quote */
+  .vision{border-color:color-mix(in srgb,var(--c3) 55%,var(--line));background:linear-gradient(135deg,color-mix(in srgb,var(--c3) 14%,var(--card)),color-mix(in srgb,var(--accent) 10%,var(--card)))}
+  .vision::before{color:var(--c3)}
+
+  /* roadmap */
+  .road li:nth-child(1){border-top-color:var(--c1)} .road li:nth-child(1) .rl{color:var(--c1)}
+  .road li:nth-child(2){border-top-color:var(--c4)} .road li:nth-child(2) .rl{color:var(--c4)}
+  .road li:nth-child(3){border-top-color:var(--c2)} .road li:nth-child(3) .rl{color:var(--c2)}
+
+  /* timeline */
+  .tl{border-left-color:var(--c4)}
+  .tl > li:nth-child(4n+1){--k:var(--c1)} .tl > li:nth-child(4n+2){--k:var(--c4)}
+  .tl > li:nth-child(4n+3){--k:var(--c3)} .tl > li:nth-child(4n+4){--k:var(--c2)}
+  .tl > li::before{background:var(--k,var(--accent));box-shadow:0 0 0 1px var(--k,var(--accent)),0 0 14px color-mix(in srgb,var(--k,var(--accent)) 55%,transparent)}
+  .tl .when{color:var(--k,var(--accent))}
+
+  /* process steps */
+  .steps li:nth-child(5n+1)::before{background:linear-gradient(135deg,var(--c1),color-mix(in srgb,var(--c1) 55%,#000))}
+  .steps li:nth-child(5n+2)::before{background:linear-gradient(135deg,var(--c4),color-mix(in srgb,var(--c4) 55%,#000))}
+  .steps li:nth-child(5n+3)::before{background:linear-gradient(135deg,var(--c3),color-mix(in srgb,var(--c3) 55%,#000))}
+  .steps li:nth-child(5n+4)::before{background:linear-gradient(135deg,var(--c2),color-mix(in srgb,var(--c2) 55%,#000))}
+  .steps li:nth-child(5n+5)::before{background:linear-gradient(135deg,var(--accent2),var(--accent))}
+  .steps li::before{color:var(--accent-ink)}
+
+  /* chips */
+  .chips li:nth-child(5n+1){--k:var(--c1)} .chips li:nth-child(5n+2){--k:var(--c4)} .chips li:nth-child(5n+3){--k:var(--c3)}
+  .chips li:nth-child(5n+4){--k:var(--c2)} .chips li:nth-child(5n+5){--k:var(--accent)}
+  .chips li{border-left:4px solid var(--k,var(--accent));background:color-mix(in srgb,var(--k,var(--accent)) 9%,var(--card));transition:transform .2s,background .2s}
+  .chips li:hover{transform:translateY(-2px);background:color-mix(in srgb,var(--k,var(--accent)) 24%,var(--card))}
+  .chips li.learn{--k:var(--c3)}
+
+  /* buttons: color change on hover and press */
+  .btn{transition:transform .15s,background .2s,color .2s,border-color .2s,box-shadow .2s}
+  .btn:hover{border-color:var(--c4);color:var(--c4)}
+  .btn:active{transform:scale(.96)}
+  .btn.primary:hover{color:var(--accent-ink);filter:brightness(1.08)}
+  .btn.primary:active{background:linear-gradient(135deg,var(--c2),var(--c3));color:#fff;filter:none}
+  .btn:not(.primary):active{background:var(--c4);border-color:var(--c4);color:#06202c}
+  #waBtn{background:#25D366;border-color:transparent;color:#04210f}
+  #waBtn:hover{color:#04210f;filter:brightness(1.06)}
+  #waBtn:active{background:#128C7E;color:#fff}
+  #printBtn{border-color:var(--c3);color:var(--c3)}
+  #printBtn:hover{background:color-mix(in srgb,var(--c3) 16%,var(--card));color:var(--c3);border-color:var(--c3)}
+  #printBtn:active{background:var(--c3);color:#fff;border-color:var(--c3)}
+  .lang button:active{background:var(--c3);color:#fff}
+  .links a:hover{color:var(--c4)}
+  .links a:active{background:var(--c4);color:#06202c}
+  .fab{background:#25D366;color:#04210f;animation:fabpulse 2.6s infinite}
+  .fab:active{background:#128C7E;color:#fff;animation:none}
+  @keyframes fabpulse{0%{box-shadow:0 10px 26px rgba(0,0,0,.35),0 0 0 0 rgba(37,211,102,.55)}70%{box-shadow:0 10px 26px rgba(0,0,0,.35),0 0 0 14px rgba(37,211,102,0)}100%{box-shadow:0 10px 26px rgba(0,0,0,.35),0 0 0 0 rgba(37,211,102,0)}}
+
+  /* dialog buttons in brand colors */
+  #emGmail{background:#EA4335;border-color:transparent;color:#fff}
+  #emOutlook{background:#0A66C2;border-color:transparent;color:#fff}
+  #emYahoo{background:#6001D2;border-color:transparent;color:#fff}
+  #emApp{background:var(--c1);border-color:transparent;color:#04201c}
+  #emCopy{border-color:var(--c3);color:var(--c3)}
+  #emGmail:hover,#emOutlook:hover,#emYahoo:hover,#emApp:hover{color:inherit;filter:brightness(1.12)}
+  #emGmail:hover,#emOutlook:hover,#emYahoo:hover{color:#fff}
+  #emApp:hover{color:#04201c}
+  #emGmail:active,#emOutlook:active,#emYahoo:active,#emApp:active{filter:brightness(.78);background:inherit;color:inherit}
+  #emGmail:active,#emOutlook:active,#emYahoo:active{color:#fff}
+  #emCopy:active{background:var(--c3);color:#fff}
+  #wcCopy{border-color:#07C160;color:#07C160}
+  #wcCopy:active{background:#07C160;color:#04210f;border-color:#07C160}
+
+  /* contact cards: each in its own brand color; fills with the color on press/click */
+  .ccard{--brand:var(--accent);--brandbg:var(--accent);--on:#111;position:relative;overflow:hidden;isolation:isolate;-webkit-tap-highlight-color:transparent}
+  .ccard[data-brand="email"]{--brand:#EA4335;--brandbg:#EA4335;--on:#fff}
+  .ccard[data-brand="github"]{--brand:#8957e5;--brandbg:#8957e5;--on:#fff}
+  .ccard[data-brand="linkedin"]{--brand:#0A66C2;--brandbg:#0A66C2;--on:#fff}
+  .ccard[data-brand="whatsapp"]{--brand:#25D366;--brandbg:#25D366;--on:#04210f}
+  .ccard[data-brand="wechat"]{--brand:#07C160;--brandbg:#07C160;--on:#04210f}
+  .ccard[data-brand="instagram"]{--brand:#DD2A7B;--brandbg:linear-gradient(45deg,#F58529,#DD2A7B 50%,#8134AF);--on:#fff}
+  .ccard[data-brand="facebook"]{--brand:#1877F2;--brandbg:#1877F2;--on:#fff}
+  .ccard[data-brand="tiktok"]{--brand:#FE2C55;--brandbg:linear-gradient(45deg,#25F4EE,#FE2C55);--on:#111}
+  .ccard[data-brand="youtube"]{--brand:#FF0000;--brandbg:#FF0000;--on:#fff}
+  .ccard[data-brand="phone"]{--brand:var(--c1);--brandbg:var(--c1);--on:#04201c}
+  .ccard::before{content:"";position:absolute;inset:0;z-index:-1;background:var(--brandbg);opacity:.07;transition:opacity .25s}
+  .ccard{border-left:4px solid var(--brand)}
+  .ccard .cbadge{background:var(--brandbg);color:var(--on);box-shadow:0 6px 16px color-mix(in srgb,var(--brand) 40%,transparent);transition:transform .25s}
+  .ccard .ctext b{color:color-mix(in srgb,var(--brand) 78%,var(--text));transition:color .2s}
+  .ccard .ctext span{transition:color .2s}
+  .ccard:hover{border-color:var(--brand);box-shadow:0 14px 34px color-mix(in srgb,var(--brand) 28%,transparent)}
+  .ccard:hover::before{opacity:.16}
+  .ccard:hover .cbadge{transform:scale(1.08) rotate(-4deg)}
+  .ccard:active::before,.ccard:focus-visible::before{opacity:1}
+  .ccard:active .ctext b,.ccard:active .ctext span,.ccard:focus-visible .ctext b,.ccard:focus-visible .ctext span{color:var(--on)}
+  .ccard:active .cbadge{background:var(--on);color:var(--brand)}
+  .ccard:active{transform:scale(.98)}
+  .ccard.seen{border-color:var(--brand)}
+  .ccard.seen::before{opacity:.13}
+  .ccard.seen .ctext b::after{content:" ✓";color:var(--brand)}
+  .ccard.pop::before{animation:cflash 1s ease-out}
+  .ccard.pop .ctext b{animation:cflashb 1s ease-out}
+  .ccard.pop .ctext span{animation:cflashs 1s ease-out}
+  @keyframes cflash{0%{opacity:1}100%{opacity:.13}}
+  @keyframes cflashb{0%{color:var(--on)}100%{color:color-mix(in srgb,var(--brand) 78%,var(--text))}}
+  @keyframes cflashs{0%{color:var(--on)}100%{color:var(--text)}}
+
+  /* profile snapshot + role tags + CV blocks */
+  .profile{background:var(--card);border:1px solid var(--line);border-left:4px solid var(--accent);border-radius:20px;padding:20px 22px;margin:0 0 18px;box-shadow:var(--shadow)}
+  .profile h3{font:700 20px var(--serif);margin:0 0 12px}
+  .profile dl{display:grid;gap:12px 24px;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));margin:0}
+  .profile dt{font-size:12px;font-weight:800;letter-spacing:.1em;text-transform:uppercase;color:var(--accent)}
+  .profile dd{margin:2px 0 0;font-size:15px}
+  .tags{margin:10px 0 0!important}
+  .tags li{font-size:13px!important;padding:3px 11px!important}
+  .cvgrid{display:grid;gap:16px;grid-template-columns:repeat(auto-fit,minmax(280px,1fr))}
+  .cvblock{background:var(--card);border:1px solid var(--line);border-top:3px solid var(--c4);border-radius:20px;padding:20px;box-shadow:var(--shadow)}
+  .cvblock:nth-child(2){border-top-color:var(--c3)} .cvblock:nth-child(3){border-top-color:var(--c1)} .cvblock:nth-child(4){border-top-color:var(--c2)}
+  .cvblock h3{font:700 18px var(--serif);margin:0 0 12px}
+  .cvitem{padding:10px 0;border-bottom:1px solid var(--line)}
+  .cvitem:last-child{border-bottom:0;padding-bottom:0}
+  .cvitem b{display:block;font-size:16px}
+  .cvitem span{display:block;color:var(--muted);font-size:14px}
+  .achlist{margin:0;padding-left:20px;color:var(--muted);font-size:15px}
+  .achlist li{margin-bottom:6px}
+  .achlist li::marker{color:var(--c2)}
 </style>
 <script type="application/ld+json">
-{"@context":"https://schema.org","@type":"Person","name":"Tarhadi","jobTitle":"Manufacturing Process Operator","description":"PU foam premixing process operator for refrigeration manufacturing.","sameAs":["https://github.com/Tarhadi97","https://instagram.com/tarhadi97","https://www.linkedin.com/in/tarhadi97/"]}
+{"@context":"https://schema.org","@type":"Person","name":"Tarhadi","jobTitle":"Manufacturing Process Operator","description":"PU foam premixing process operator for refrigeration manufacturing, with experience in foaming, electronics assembly, painting and packaging.","address":{"@type":"PostalAddress","addressRegion":"Jawa Tengah","addressCountry":"ID"},"knowsAbout":["Polyurethane foam premixing","Process control systems","Production parameter monitoring","Chemical handling","Electronics assembly"],"knowsLanguage":["id","en","zh"],"sameAs":["https://github.com/Tarhadi97","https://instagram.com/tarhadi97","https://www.linkedin.com/in/tarhadi97/"]}
 </script>
 </head>
 <body>
@@ -181,6 +343,7 @@
       <a href="#kekuatan" data-i18n="nav_strength"></a>
       <a href="#proses" data-i18n="nav_process"></a>
       <a href="#keahlian" data-i18n="nav_skills"></a>
+      <a href="#cv" data-i18n="nav_cv"></a>
       <a href="#kontak" data-i18n="nav_contact"></a>
     </div>
     <div class="lang" role="group" aria-label="Language">
@@ -218,6 +381,16 @@
     <p class="eyebrow" data-i18n="about_eb"></p>
     <h2 data-i18n="about_h"></h2>
     <p class="sub" data-i18n="about_sub"></p>
+    <div class="profile reveal">
+      <h3 data-i18n="pf_h"></h3>
+      <dl>
+        <div><dt data-i18n="pf1_l"></dt><dd data-i18n="pf1_v"></dd></div>
+        <div><dt data-i18n="pf2_l"></dt><dd data-i18n="pf2_v"></dd></div>
+        <div><dt data-i18n="pf3_l"></dt><dd data-i18n="pf3_v"></dd></div>
+        <div><dt data-i18n="pf4_l"></dt><dd data-i18n="pf4_v"></dd></div>
+        <div><dt data-i18n="pf5_l"></dt><dd data-i18n="pf5_v"></dd></div>
+      </dl>
+    </div>
     <div class="grid">
       <div class="card reveal"><span class="ico">🛡️</span><h3 data-i18n="v1_t"></h3><p data-i18n="v1_d"></p></div>
       <div class="card reveal"><span class="ico">🎯</span><h3 data-i18n="v2_t"></h3><p data-i18n="v2_d"></p></div>
@@ -254,14 +427,15 @@
     <p class="sub" data-i18n="exp_sub"></p>
     <ul class="tl">
       <li class="reveal">
-        <h3 data-i18n="e1_t"></h3><span class="when" data-i18n="e1_w"></span>
+        <h3 data-i18n="e1_t"></h3><span class="when" data-role="foaming" data-i18n="e1_w"></span>
         <ul>
           <li data-i18n="e1_a"></li><li data-i18n="e1_b"></li><li data-i18n="e1_c"></li>
         </ul>
+        <ul class="chips tags"><li data-i18n="ta1"></li><li data-i18n="ta2"></li><li data-i18n="ta3"></li></ul>
       </li>
-      <li class="reveal"><h3 data-i18n="e2_t"></h3><span class="when" data-i18n="e_w"></span><p data-i18n="e2_d"></p></li>
-      <li class="reveal"><h3 data-i18n="e3_t"></h3><span class="when" data-i18n="e_w"></span><p data-i18n="e3_d"></p></li>
-      <li class="reveal"><h3 data-i18n="e4_t"></h3><span class="when" data-i18n="e_w"></span><p data-i18n="e4_d"></p></li>
+      <li class="reveal"><h3 data-i18n="e2_t"></h3><span class="when" data-role="electronics" data-i18n="e_w"></span><p data-i18n="e2_d"></p><ul class="chips tags"><li data-i18n="tb1"></li><li data-i18n="tb2"></li><li data-i18n="tb3"></li></ul></li>
+      <li class="reveal"><h3 data-i18n="e3_t"></h3><span class="when" data-role="painting" data-i18n="e_w"></span><p data-i18n="e3_d"></p><ul class="chips tags"><li data-i18n="tc1"></li><li data-i18n="tc2"></li><li data-i18n="tc3"></li></ul></li>
+      <li class="reveal"><h3 data-i18n="e4_t"></h3><span class="when" data-role="packaging" data-i18n="e_w"></span><p data-i18n="e4_d"></p><ul class="chips tags"><li data-i18n="td1"></li><li data-i18n="td2"></li><li data-i18n="td3"></li></ul></li>
     </ul>
   </div>
 </section>
@@ -312,7 +486,21 @@
   </div>
 </section>
 
-<section id="kontak">
+<section id="cv" hidden>
+  <div class="wrap">
+    <p class="eyebrow" data-i18n="cv_eb"></p>
+    <h2 data-i18n="cv_h"></h2>
+    <p class="sub" data-i18n="cv_sub"></p>
+    <div class="cvgrid">
+      <div class="cvblock" id="cvEdu" hidden><h3 data-i18n="cv_edu"></h3><div class="cvlist"></div></div>
+      <div class="cvblock" id="cvCert" hidden><h3 data-i18n="cv_cert"></h3><div class="cvlist"></div></div>
+      <div class="cvblock" id="cvLang" hidden><h3 data-i18n="cv_lang"></h3><ul class="chips"></ul></div>
+      <div class="cvblock" id="cvAch" hidden><h3 data-i18n="cv_ach"></h3><ul class="achlist"></ul></div>
+    </div>
+  </div>
+</section>
+
+<section id="kontak" class="alt">
   <div class="wrap">
     <p class="eyebrow" data-i18n="c_eb"></p>
     <h2 data-i18n="c_h"></h2>
@@ -320,6 +508,35 @@
     <div class="contacts" id="contacts"></div>
   </div>
 </section>
+
+<div class="wcmodal" id="emailbox" role="dialog" aria-modal="true" aria-labelledby="emTitle" hidden>
+  <div class="wcbox">
+    <button type="button" class="wcx" data-close data-i18n-aria="wc_close">×</button>
+    <h3 id="emTitle" data-i18n="em_title"></h3>
+    <p class="emaddr" id="emAddr"></p>
+    <div class="emlist">
+      <a class="btn primary" id="emGmail" target="_blank" rel="noopener" data-i18n="em_gmail"></a>
+      <a class="btn" id="emOutlook" target="_blank" rel="noopener" data-i18n="em_outlook"></a>
+      <a class="btn" id="emYahoo" target="_blank" rel="noopener" data-i18n="em_yahoo"></a>
+      <a class="btn" id="emApp" data-i18n="em_app"></a>
+      <button type="button" class="btn" id="emCopy" data-i18n="em_copy"></button>
+    </div>
+  </div>
+</div>
+
+<div class="wcmodal" id="wechat" role="dialog" aria-modal="true" aria-labelledby="wcTitle" hidden>
+  <div class="wcbox">
+    <button type="button" class="wcx" data-close data-i18n-aria="wc_close">×</button>
+    <h3 id="wcTitle" data-i18n="wc_title"></h3>
+    <img src="data:image/png;base64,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" width="240" height="240" alt="WeChat QR code, ID Tarhadi97">
+    <div class="idrow" id="wcIdRow" hidden>
+      <small data-i18n="wc_idlabel"></small>
+      <b id="wcIdVal"></b>
+      <button type="button" class="btn" id="wcCopy" data-i18n="wc_copy"></button>
+    </div>
+    <p data-i18n="wc_hint"></p>
+  </div>
+</div>
 
 <a class="fab" id="waFab" href="#kontak" aria-label="WhatsApp" hidden><span>WA</span></a>
 
@@ -337,7 +554,7 @@
   var T = {
     id: {
       nav_about:"Tentang", nav_exp:"Pengalaman", nav_process:"Proses PU", nav_skills:"Keahlian", nav_vision:"Visi", nav_contact:"Kontak",
-      wa_note:"Ketuk untuk chat langsung", nav_strength:"Kekuatan", str_eb:"Nilai tambah", str_h:"Yang saya bawa ke dalam tim", str_sub:"Kebiasaan kerja yang terbentuk dari lantai produksi dan siap dibawa ke peran berikutnya.", sg1_t:"Disiplin pada prosedur", sg1_d:"Terbiasa mengikuti SOP dan instruksi kerja secara konsisten, bahkan saat pekerjaan berulang.", sg2_t:"Teliti memantau", sg2_d:"Membaca parameter produksi dengan cermat dan cepat menyadari ketika ada yang bergeser.", sg3_t:"Adaptif lintas bagian", sg3_d:"Pernah bekerja di packaging, painting, elektronik, dan foaming, sehingga cepat menyesuaikan diri.", sg4_t:"Cepat dan mau belajar", sg4_d:"Terbuka pada ilmu baru dan terus mengembangkan kompetensi teknis.", hero_greet:"Selamat datang 👋", sf_prog:"Pemrograman (belajar)", vis_eb:"Visi & misi", vis_h:"Menjembatani lantai produksi dan masa depan digital", vis_sub:"Saya percaya industri manufaktur terbaik dibangun oleh orang yang memahami prosesnya sekaligus berani mempelajari teknologi baru.", vis_q:"Menjadi profesional manufaktur yang aman, presisi, dan melek teknologi: memahami proses dari bahan baku hingga produk jadi, serta memanfaatkan teknologi untuk membuatnya lebih aman dan lebih baik.", ms1_t:"Aman dan berkualitas", ms1_d:"Menjaga keselamatan dan mutu di setiap langkah produksi.", ms2_t:"Kompetensi yang terus tumbuh", ms2_d:"Belajar dan berlatih secara konsisten untuk menguasai bidang teknis.", ms3_t:"Pemahaman menyeluruh", ms3_d:"Memahami alur produksi dari ujung ke ujung, lintas bagian.", ms4_t:"Teknologi sebagai penguat", ms4_d:"Memanfaatkan teknologi dan data agar proses lebih stabil dan efisien.", rd_h:"Arah perjalanan saya", rd1_l:"Sekarang", rd1_t:"Menguasai proses premixing busa PU", rd1_d:"Menjaga parameter tetap stabil dan disiplin K3 di setiap shift.", rd2_l:"Berikutnya", rd2_t:"Memperdalam kompetensi teknis", rd2_d:"Mempelajari sistem kontrol proses, mutu, dan dasar-dasar pemrograman lebih jauh.", rd3_l:"Tujuan", rd3_t:"Menjembatani produksi dan teknologi", rd3_d:"Menjadi profesional yang memahami lantai produksi sekaligus mampu memanfaatkan teknologi untuk memajukannya.", c_phone:"Telepon", c_wa:"WhatsApp", c_mail:"Email", c_gh:"GitHub", wa_msg:"Halo Tarhadi, saya melihat portofolio Anda dan ingin berkenalan.", hero_tag:"Terbuka untuk belajar dan berkolaborasi",
+      wa_note:"Ketuk untuk chat langsung", wc_note:"Ketuk untuk menampilkan kode QR", wc_title:"Tambahkan saya di WeChat", wc_hint:"Pindai kode ini dari perangkat lain. Di HP ini, simpan gambarnya lalu pilih dari album lewat fitur Pindai WeChat. Atau cari ID di atas: Kontak → Tambah Teman.", wc_close:"Tutup", em_title:"Kirim email ke saya", em_gmail:"Buka di Gmail", em_outlook:"Buka di Outlook", em_yahoo:"Buka di Yahoo Mail", em_app:"Aplikasi email di perangkat", em_copy:"Salin alamat email", em_copied:"Tersalin ✓", em_subject:"Halo Tarhadi", wc_idlabel:"ID WeChat", wc_copy:"Salin ID", nav_cv:"CV", pf_h:"Profil singkat", pf1_l:"Posisi", pf1_v:"Operator proses, premixing busa PU", pf2_l:"Industri", pf2_v:"Manufaktur produk pendingin", pf3_l:"Lokasi", pf3_v:"Jawa Tengah, Indonesia", pf4_l:"Pengalaman", pf4_v:"4 bagian produksi: foaming, elektronik, painting, packaging", pf5_l:"Bahasa situs", pf5_v:"Indonesia · English · 中文", ta1:"Sistem kontrol proses", ta2:"Monitoring parameter", ta3:"Penanganan bahan kimia", tb1:"Perakitan komponen", tb2:"Ketelitian", tb3:"Instruksi kerja", tc1:"Kualitas permukaan", tc2:"Finishing", tc3:"Konsistensi hasil", td1:"Pengemasan produk", td2:"Standar pengiriman", td3:"Ketertiban kerja", cv_eb:"Latar belakang", cv_h:"Pendidikan, sertifikasi, dan bahasa", cv_sub:"Ringkasan latar belakang formal dan kemampuan pendukung.", cv_edu:"Pendidikan", cv_cert:"Sertifikasi dan pelatihan", cv_lang:"Bahasa", cv_ach:"Pencapaian", nav_strength:"Kekuatan", str_eb:"Nilai tambah", str_h:"Yang saya bawa ke dalam tim", str_sub:"Kebiasaan kerja yang terbentuk dari lantai produksi dan siap dibawa ke peran berikutnya.", sg1_t:"Disiplin pada prosedur", sg1_d:"Terbiasa mengikuti SOP dan instruksi kerja secara konsisten, bahkan saat pekerjaan berulang.", sg2_t:"Teliti memantau", sg2_d:"Membaca parameter produksi dengan cermat dan cepat menyadari ketika ada yang bergeser.", sg3_t:"Adaptif lintas bagian", sg3_d:"Pernah bekerja di packaging, painting, elektronik, dan foaming, sehingga cepat menyesuaikan diri.", sg4_t:"Cepat dan mau belajar", sg4_d:"Terbuka pada ilmu baru dan terus mengembangkan kompetensi teknis.", hero_greet:"Selamat datang 👋", sf_prog:"Pemrograman (belajar)", vis_eb:"Visi & misi", vis_h:"Menjembatani lantai produksi dan masa depan digital", vis_sub:"Saya percaya industri manufaktur terbaik dibangun oleh orang yang memahami prosesnya sekaligus berani mempelajari teknologi baru.", vis_q:"Menjadi profesional manufaktur yang aman, presisi, dan melek teknologi: memahami proses dari bahan baku hingga produk jadi, serta memanfaatkan teknologi untuk membuatnya lebih aman dan lebih baik.", ms1_t:"Aman dan berkualitas", ms1_d:"Menjaga keselamatan dan mutu di setiap langkah produksi.", ms2_t:"Kompetensi yang terus tumbuh", ms2_d:"Belajar dan berlatih secara konsisten untuk menguasai bidang teknis.", ms3_t:"Pemahaman menyeluruh", ms3_d:"Memahami alur produksi dari ujung ke ujung, lintas bagian.", ms4_t:"Teknologi sebagai penguat", ms4_d:"Memanfaatkan teknologi dan data agar proses lebih stabil dan efisien.", rd_h:"Arah perjalanan saya", rd1_l:"Sekarang", rd1_t:"Menguasai proses premixing busa PU", rd1_d:"Menjaga parameter tetap stabil dan disiplin K3 di setiap shift.", rd2_l:"Berikutnya", rd2_t:"Memperdalam kompetensi teknis", rd2_d:"Mempelajari sistem kontrol proses, mutu, dan dasar-dasar pemrograman lebih jauh.", rd3_l:"Tujuan", rd3_t:"Menjembatani produksi dan teknologi", rd3_d:"Menjadi profesional yang memahami lantai produksi sekaligus mampu memanfaatkan teknologi untuk memajukannya.", c_phone:"Telepon", c_wa:"WhatsApp", c_mail:"Email", c_gh:"GitHub", wa_msg:"Halo Tarhadi, saya melihat portofolio Anda dan ingin berkenalan.", hero_tag:"Terbuka untuk belajar dan berkolaborasi",
       hero_hi:"Halo, saya",
       roles:["Operator Proses Manufaktur","Premixing Busa Poliuretan (PU)","Pembelajar Sepanjang Hayat","Menatap Masa Depan Manufaktur"],
       hero_lead:"Saya mengoperasikan proses premixing busa PU untuk sektor pendingin: menjaga parameter produksi stabil, menangani bahan kimia industri sesuai standar K3, dan terus mengasah kompetensi teknis, dengan visi menjembatani lantai produksi dan teknologi masa depan.",
@@ -375,7 +592,7 @@
     },
     en: {
       nav_about:"About", nav_exp:"Experience", nav_process:"PU Process", nav_skills:"Skills", nav_vision:"Vision", nav_contact:"Contact",
-      wa_note:"Tap to chat directly", nav_strength:"Strengths", str_eb:"What I bring", str_h:"What I bring to a team", str_sub:"Work habits formed on the production floor, ready for the next role.", sg1_t:"Discipline in procedure", sg1_d:"Used to following SOPs and work instructions consistently, even when the work is repetitive.", sg2_t:"Careful monitoring", sg2_d:"Reads production parameters closely and notices quickly when something drifts.", sg3_t:"Adaptable across areas", sg3_d:"Has worked in packaging, painting, electronics, and foaming, and adjusts quickly.", sg4_t:"Quick and willing to learn", sg4_d:"Open to new knowledge and continually developing technical competence.", hero_greet:"Welcome 👋", sf_prog:"Programming (learning)", vis_eb:"Vision & mission", vis_h:"Bridging the production floor and the digital future", vis_sub:"I believe the best manufacturing is built by people who understand the process and are willing to learn new technology.", vis_q:"To be a safe, precise, and tech-savvy manufacturing professional: understanding the process from raw material to finished product, and using technology to make it safer and better.", ms1_t:"Safe and high quality", ms1_d:"Protecting safety and quality at every step of production.", ms2_t:"Ever-growing competence", ms2_d:"Learning and practicing consistently to master the technical field.", ms3_t:"End-to-end understanding", ms3_d:"Understanding the production flow from start to finish, across areas.", ms4_t:"Technology as an amplifier", ms4_d:"Using technology and data to make processes more stable and efficient.", rd_h:"My journey ahead", rd1_l:"Now", rd1_t:"Mastering PU foam premixing", rd1_d:"Keeping parameters stable and K3 discipline on every shift.", rd2_l:"Next", rd2_t:"Deepening technical competence", rd2_d:"Studying process control systems, quality, and programming fundamentals further.", rd3_l:"Goal", rd3_t:"Bridging production and technology", rd3_d:"Becoming a professional who understands the production floor and can use technology to advance it.", c_phone:"Phone", c_wa:"WhatsApp", c_mail:"Email", c_gh:"GitHub", wa_msg:"Hello Tarhadi, I saw your portfolio and would like to get in touch.", hero_tag:"Open to learning and collaboration",
+      wa_note:"Tap to chat directly", wc_note:"Tap to show QR code", wc_title:"Add me on WeChat", wc_hint:"Scan this code from another device. On this phone, save the image and pick it from the album in WeChat Scan. Or search the ID above: Contacts → Add Friends.", wc_close:"Close", em_title:"Email me", em_gmail:"Open in Gmail", em_outlook:"Open in Outlook", em_yahoo:"Open in Yahoo Mail", em_app:"Device mail app", em_copy:"Copy email address", em_copied:"Copied ✓", em_subject:"Hello Tarhadi", wc_idlabel:"WeChat ID", wc_copy:"Copy ID", nav_cv:"CV", pf_h:"Quick profile", pf1_l:"Role", pf1_v:"Process operator, PU foam premixing", pf2_l:"Industry", pf2_v:"Refrigeration product manufacturing", pf3_l:"Location", pf3_v:"Central Java, Indonesia", pf4_l:"Experience", pf4_v:"4 production areas: foaming, electronics, painting, packaging", pf5_l:"Site languages", pf5_v:"Indonesian · English · 中文", ta1:"Process control systems", ta2:"Parameter monitoring", ta3:"Chemical handling", tb1:"Component assembly", tb2:"Precision", tb3:"Work instructions", tc1:"Surface quality", tc2:"Finishing", tc3:"Consistent results", td1:"Product packing", td2:"Shipping standards", td3:"Work orderliness", cv_eb:"Background", cv_h:"Education, certifications, and languages", cv_sub:"A summary of formal background and supporting skills.", cv_edu:"Education", cv_cert:"Certifications and training", cv_lang:"Languages", cv_ach:"Achievements", nav_strength:"Strengths", str_eb:"What I bring", str_h:"What I bring to a team", str_sub:"Work habits formed on the production floor, ready for the next role.", sg1_t:"Discipline in procedure", sg1_d:"Used to following SOPs and work instructions consistently, even when the work is repetitive.", sg2_t:"Careful monitoring", sg2_d:"Reads production parameters closely and notices quickly when something drifts.", sg3_t:"Adaptable across areas", sg3_d:"Has worked in packaging, painting, electronics, and foaming, and adjusts quickly.", sg4_t:"Quick and willing to learn", sg4_d:"Open to new knowledge and continually developing technical competence.", hero_greet:"Welcome 👋", sf_prog:"Programming (learning)", vis_eb:"Vision & mission", vis_h:"Bridging the production floor and the digital future", vis_sub:"I believe the best manufacturing is built by people who understand the process and are willing to learn new technology.", vis_q:"To be a safe, precise, and tech-savvy manufacturing professional: understanding the process from raw material to finished product, and using technology to make it safer and better.", ms1_t:"Safe and high quality", ms1_d:"Protecting safety and quality at every step of production.", ms2_t:"Ever-growing competence", ms2_d:"Learning and practicing consistently to master the technical field.", ms3_t:"End-to-end understanding", ms3_d:"Understanding the production flow from start to finish, across areas.", ms4_t:"Technology as an amplifier", ms4_d:"Using technology and data to make processes more stable and efficient.", rd_h:"My journey ahead", rd1_l:"Now", rd1_t:"Mastering PU foam premixing", rd1_d:"Keeping parameters stable and K3 discipline on every shift.", rd2_l:"Next", rd2_t:"Deepening technical competence", rd2_d:"Studying process control systems, quality, and programming fundamentals further.", rd3_l:"Goal", rd3_t:"Bridging production and technology", rd3_d:"Becoming a professional who understands the production floor and can use technology to advance it.", c_phone:"Phone", c_wa:"WhatsApp", c_mail:"Email", c_gh:"GitHub", wa_msg:"Hello Tarhadi, I saw your portfolio and would like to get in touch.", hero_tag:"Open to learning and collaboration",
       hero_hi:"Hi, I'm",
       roles:["Manufacturing Process Operator","Polyurethane (PU) Foam Premixing","Lifelong Learner","Looking Toward the Future of Manufacturing"],
       hero_lead:"I run the PU foam premixing process for refrigeration products: keeping production parameters stable, handling industrial chemicals to occupational safety (K3) standards, and continuously building technical skills, with a vision to bridge the production floor and the technology of tomorrow.",
@@ -413,7 +630,7 @@
     },
     zh: {
       nav_about:"关于", nav_exp:"经历", nav_process:"PU工艺", nav_skills:"技能", nav_vision:"愿景", nav_contact:"联系",
-      wa_note:"点击直接聊天", nav_strength:"优势", str_eb:"我的价值", str_h:"我能为团队带来什么", str_sub:"在生产现场养成的工作习惯，可随时用于下一个岗位。", sg1_t:"严守规程", sg1_d:"习惯持续遵循 SOP 和作业指导书，即使工作重复也不松懈。", sg2_t:"细致监控", sg2_d:"仔细查看生产参数，数值一旦偏离就能迅速察觉。", sg3_t:"跨岗位适应力", sg3_d:"做过包装、喷涂、电子和发泡岗位，能快速适应新环境。", sg4_t:"乐学、上手快", sg4_d:"乐于接受新知识，持续提升技术能力。", hero_greet:"欢迎光临 👋", sf_prog:"编程（学习中）", vis_eb:"愿景与使命", vis_h:"连接生产现场与数字化未来", vis_sub:"我相信最好的制造业，由既了解工艺、又敢于学习新技术的人来打造。", vis_q:"成为安全、精准、懂技术的制造业专业人才：了解从原料到成品的完整工艺，并利用技术让生产更安全、更出色。", ms1_t:"安全且高质量", ms1_d:"在生产的每一步守护安全与质量。", ms2_t:"能力持续成长", ms2_d:"坚持学习与实践，精通技术领域。", ms3_t:"全流程理解", ms3_d:"跨岗位理解从头到尾的生产流程。", ms4_t:"以技术赋能", ms4_d:"利用技术与数据，让工艺更稳定、更高效。", rd_h:"我的前进方向", rd1_l:"现在", rd1_t:"精通 PU 发泡预混工艺", rd1_d:"每个班次都保持参数稳定并严守 K3。", rd2_l:"下一步", rd2_t:"深化技术能力", rd2_d:"进一步学习过程控制系统、质量管理和编程基础。", rd3_l:"目标", rd3_t:"连接生产与技术", rd3_d:"成为既了解生产现场、又能用技术推动其发展的专业人才。", c_phone:"电话", c_wa:"WhatsApp", c_mail:"邮箱", c_gh:"GitHub", wa_msg:"你好 Tarhadi，我看了您的作品集，想和您联系。", hero_tag:"乐于学习与合作",
+      wa_note:"点击直接聊天", wc_note:"点击显示二维码", wc_title:"添加我的微信", wc_hint:"请用另一台设备扫描此二维码。若用本机，请先保存图片，再在微信“扫一扫”中从相册选取。也可搜索上方微信号：通讯录 → 添加朋友。", wc_close:"关闭", em_title:"给我发邮件", em_gmail:"用 Gmail 打开", em_outlook:"用 Outlook 打开", em_yahoo:"用 Yahoo 邮箱打开", em_app:"设备自带邮件应用", em_copy:"复制邮箱地址", em_copied:"已复制 ✓", em_subject:"你好，Tarhadi", wc_idlabel:"微信号", wc_copy:"复制微信号", nav_cv:"履历", pf_h:"简要档案", pf1_l:"岗位", pf1_v:"工艺操作员，PU 发泡预混", pf2_l:"行业", pf2_v:"制冷产品制造", pf3_l:"所在地", pf3_v:"印度尼西亚 中爪哇", pf4_l:"经验", pf4_v:"4 个生产岗位：发泡、电子、喷涂、包装", pf5_l:"网站语言", pf5_v:"印尼语 · English · 中文", ta1:"过程控制系统", ta2:"参数监控", ta3:"化学品处理", tb1:"元件装配", tb2:"细致精准", tb3:"作业指导书", tc1:"表面质量", tc2:"表面处理", tc3:"结果稳定", td1:"产品包装", td2:"出货标准", td3:"现场整洁有序", cv_eb:"背景", cv_h:"教育、证书与语言", cv_sub:"正式背景与辅助能力概览。", cv_edu:"教育经历", cv_cert:"证书与培训", cv_lang:"语言", cv_ach:"成就", nav_strength:"优势", str_eb:"我的价值", str_h:"我能为团队带来什么", str_sub:"在生产现场养成的工作习惯，可随时用于下一个岗位。", sg1_t:"严守规程", sg1_d:"习惯持续遵循 SOP 和作业指导书，即使工作重复也不松懈。", sg2_t:"细致监控", sg2_d:"仔细查看生产参数，数值一旦偏离就能迅速察觉。", sg3_t:"跨岗位适应力", sg3_d:"做过包装、喷涂、电子和发泡岗位，能快速适应新环境。", sg4_t:"乐学、上手快", sg4_d:"乐于接受新知识，持续提升技术能力。", hero_greet:"欢迎光临 👋", sf_prog:"编程（学习中）", vis_eb:"愿景与使命", vis_h:"连接生产现场与数字化未来", vis_sub:"我相信最好的制造业，由既了解工艺、又敢于学习新技术的人来打造。", vis_q:"成为安全、精准、懂技术的制造业专业人才：了解从原料到成品的完整工艺，并利用技术让生产更安全、更出色。", ms1_t:"安全且高质量", ms1_d:"在生产的每一步守护安全与质量。", ms2_t:"能力持续成长", ms2_d:"坚持学习与实践，精通技术领域。", ms3_t:"全流程理解", ms3_d:"跨岗位理解从头到尾的生产流程。", ms4_t:"以技术赋能", ms4_d:"利用技术与数据，让工艺更稳定、更高效。", rd_h:"我的前进方向", rd1_l:"现在", rd1_t:"精通 PU 发泡预混工艺", rd1_d:"每个班次都保持参数稳定并严守 K3。", rd2_l:"下一步", rd2_t:"深化技术能力", rd2_d:"进一步学习过程控制系统、质量管理和编程基础。", rd3_l:"目标", rd3_t:"连接生产与技术", rd3_d:"成为既了解生产现场、又能用技术推动其发展的专业人才。", c_phone:"电话", c_wa:"WhatsApp", c_mail:"邮箱", c_gh:"GitHub", wa_msg:"你好 Tarhadi，我看了您的作品集，想和您联系。", hero_tag:"乐于学习与合作",
       hero_hi:"你好，我是",
       roles:["制造工艺操作员","聚氨酯（PU）发泡预混","终身学习者","着眼制造业的未来"],
       hero_lead:"我负责制冷产品的 PU 发泡预混工序：保持生产参数稳定，按 K3 职业安全标准处理工业化学品，并不断提升技术能力，目标是连接生产现场与未来技术。",
@@ -467,14 +684,57 @@
     return 'en';
   }
 
+  /* ---------- CV: ISI DI SINI ----------
+     Isi hanya yang Anda punya; bagian yang kosong otomatis disembunyikan.
+     Teks boleh satu bahasa saja ("..."), atau tiga bahasa: {id:"...", en:"...", zh:"..."}.
+     periods: rentang waktu tiap peran, mis. "2023 - 2025". */
+  var CV = {
+    periods:      { foaming: "", electronics: "", painting: "", packaging: "" },
+    education:    [ /* {school:"", major:"", period:""} */ ],
+    certificates: [ /* {name:"", issuer:"", year:""} */ ],
+    languages:    [ /* {name:"Bahasa Indonesia", level:"Penutur asli"} */ ],
+    achievements: [ /* "Contoh pencapaian" */ ]
+  };
+
+  function LV(v){ if (v && typeof v === 'object') return String(v[lang] || v.id || ''); return String(v == null ? '' : v); }
+  function el(tag, cls, text){ var n = document.createElement(tag); if (cls) n.className = cls; if (text != null) n.textContent = text; return n; }
+  function joinNice(a){ return a.filter(function(x){ return x; }).join(' · '); }
+
+  function renderCV(){
+    document.querySelectorAll('.when[data-role]').forEach(function(w){
+      var per = LV(CV.periods && CV.periods[w.getAttribute('data-role')]);
+      if (per) w.textContent = per + ' · ' + tr(w.getAttribute('data-i18n'));
+    });
+    var any = false;
+    function fillList(id, rows, build){
+      var box = document.getElementById(id), host = box.querySelector('.cvlist, ul');
+      host.textContent = '';
+      var list = (rows || []).filter(Boolean);
+      list.forEach(function(r){ host.appendChild(build(r)); });
+      box.hidden = !list.length; if (list.length) any = true;
+    }
+    fillList('cvEdu', CV.education, function(r){
+      var d = el('div', 'cvitem'); d.appendChild(el('b', null, LV(r.school)));
+      d.appendChild(el('span', null, joinNice([LV(r.major), LV(r.period)]))); return d; });
+    fillList('cvCert', CV.certificates, function(r){
+      var d = el('div', 'cvitem'); d.appendChild(el('b', null, LV(r.name)));
+      d.appendChild(el('span', null, joinNice([LV(r.issuer), LV(r.year)]))); return d; });
+    fillList('cvLang', CV.languages, function(r){ return el('li', null, joinNice([LV(r.name), LV(r.level)]).replace(' · ', ': ')); });
+    fillList('cvAch', CV.achievements, function(r){ return el('li', null, LV(r)); });
+    document.getElementById('cv').hidden = !any;
+    var link = document.querySelector('.links a[href="#cv"]'); if (link) link.hidden = !any;
+  }
+
   function apply(l){
     lang = l;
     document.documentElement.lang = htmlLang[l];
     document.querySelectorAll('[data-i18n]').forEach(function(el){ el.textContent = tr(el.getAttribute('data-i18n')); });
+    document.querySelectorAll('[data-i18n-aria]').forEach(function(el){ el.setAttribute('aria-label', tr(el.getAttribute('data-i18n-aria'))); });
     document.querySelectorAll('.lang button').forEach(function(b){ b.setAttribute('aria-pressed', b.getAttribute('data-lang') === l ? 'true' : 'false'); });
     try { localStorage.setItem('lang', l); } catch(e){}
     updateWa();
     restartRole();
+    renderCV();
   }
 
   /* ---------- role typewriter ---------- */
@@ -501,7 +761,9 @@
   var CONTACT = {
     phone:     "",
     whatsapp:  atob("NjI4MTMzMDM3OTQzNA=="),   /* nomor disimpan terenkode agar tidak mudah dipanen bot */
-    email:     "",
+    email:     atob("dGFyaGFkaTNAZ21haWwuY29t"),   /* terenkode agar tidak mudah dipanen bot */
+    wechat:    "qr",   /* "qr" = tampilkan WeChat; kosongkan untuk menyembunyikan */
+    wechatId:  "Tarhadi97",                 /* "qr" = tampilkan kode QR WeChat; kosongkan untuk menyembunyikan */
     instagram: "tarhadi97",
     linkedin:  "https://www.linkedin.com/in/tarhadi97/",
     facebook:  "",
@@ -518,15 +780,16 @@
   function contactItems(){
     var c = {}; Object.keys(CONTACT).forEach(function(k){ c[k] = String(CONTACT[k] || '').trim(); });
     var L = [];
-    if (c.phone)     L.push({i:'☎', k:'c_phone', v:c.phone, h:'tel:' + c.phone.replace(/[^\d+]/g, ''), ext:false});
-    if (c.whatsapp)  L.push({i:'WA', k:'c_wa', vk:'wa_note', h:'https://wa.me/' + waDigits(c.whatsapp), ext:true, lbl:'WhatsApp'});
-    if (c.email)     L.push({i:'@', k:'c_mail', v:c.email, h:'mailto:' + c.email, ext:false});
-    if (c.instagram) L.push({i:'IG', lbl:'Instagram', v:isUrl(c.instagram) ? shortUrl(c.instagram) : '@' + handle(c.instagram), h:isUrl(c.instagram) ? c.instagram : 'https://instagram.com/' + handle(c.instagram), ext:true});
+    if (c.email)     L.push({i:'@', k:'c_mail', v:c.email, h:'mailto:' + c.email, ext:false, modal:'emailbox'});
+    if (c.github)    L.push({i:'GH', k:'c_gh', v:isUrl(c.github) ? shortUrl(c.github) : c.github, h:isUrl(c.github) ? c.github : 'https://github.com/' + c.github, ext:true});
     if (c.linkedin)  L.push({i:'in', lbl:'LinkedIn', v:isUrl(c.linkedin) ? shortUrl(c.linkedin) : c.linkedin, h:isUrl(c.linkedin) ? c.linkedin : 'https://www.linkedin.com/in/' + c.linkedin, ext:true});
+    if (c.whatsapp)  L.push({i:'WA', k:'c_wa', vk:'wa_note', h:'https://wa.me/' + waDigits(c.whatsapp), ext:true, lbl:'WhatsApp'});
+    if (c.wechat)    L.push({i:'WC', lbl:'WeChat', vk:'wc_note', h:'#wechat', modal:'wechat', ext:false});
+    if (c.instagram) L.push({i:'IG', lbl:'Instagram', v:isUrl(c.instagram) ? shortUrl(c.instagram) : '@' + handle(c.instagram), h:isUrl(c.instagram) ? c.instagram : 'https://instagram.com/' + handle(c.instagram), ext:true});
     if (c.facebook)  L.push({i:'f', lbl:'Facebook', v:isUrl(c.facebook) ? shortUrl(c.facebook) : c.facebook, h:isUrl(c.facebook) ? c.facebook : 'https://facebook.com/' + c.facebook, ext:true});
     if (c.tiktok)    L.push({i:'♪', lbl:'TikTok', v:isUrl(c.tiktok) ? shortUrl(c.tiktok) : '@' + handle(c.tiktok), h:isUrl(c.tiktok) ? c.tiktok : 'https://www.tiktok.com/@' + handle(c.tiktok), ext:true});
     if (c.youtube)   L.push({i:'▶', lbl:'YouTube', v:isUrl(c.youtube) ? shortUrl(c.youtube) : '@' + handle(c.youtube), h:isUrl(c.youtube) ? c.youtube : 'https://youtube.com/@' + handle(c.youtube), ext:true});
-    if (c.github)    L.push({i:'GH', k:'c_gh', v:isUrl(c.github) ? shortUrl(c.github) : c.github, h:isUrl(c.github) ? c.github : 'https://github.com/' + c.github, ext:true});
+    if (c.phone)     L.push({i:'☎', k:'c_phone', v:c.phone, h:'tel:' + c.phone.replace(/[^\d+]/g, ''), ext:false});
     return L;
   }
 
@@ -534,6 +797,24 @@
     var d = waDigits(String(CONTACT.whatsapp || ''));
     return d ? 'https://wa.me/' + d + '?text=' + encodeURIComponent(tr('wa_msg')) : '';
   }
+  /* WhatsApp: di Android buka aplikasi langsung (whatsapp://), cadangan ke wa.me.
+     Di iPhone dan komputer, tautan wa.me biasa sudah membuka aplikasi/WhatsApp Web. */
+  function waGo(e){
+    if (!/Android/i.test(navigator.userAgent)) return;
+    var d = waDigits(String(CONTACT.whatsapp || '')); if (!d) return;
+    var msg = encodeURIComponent(tr('wa_msg'));
+    e.preventDefault();
+    var t = setTimeout(function(){ if (!document.hidden) window.location.href = 'https://wa.me/' + d + '?text=' + msg; }, 1500);
+    document.addEventListener('visibilitychange', function once(){
+      if (document.hidden) { clearTimeout(t); document.removeEventListener('visibilitychange', once); }
+    });
+    window.location.href = 'whatsapp://send?phone=' + d + '&text=' + msg;
+  }
+  document.addEventListener('click', function(e){
+    var a = e.target.closest && e.target.closest('a[href*="wa.me"]');
+    if (a) waGo(e);
+  });
+
   function updateWa(){
     var link = waLink();
     var btn = document.getElementById('waBtn'), fab = document.getElementById('waFab');
@@ -545,6 +826,54 @@
     document.querySelectorAll('a.ccard[data-wa]').forEach(function(a){ a.href = link; });
   }
 
+  var dlg = null, dlgFrom = null;
+  function openDlg(id, from){
+    var m = document.getElementById(id); if (!m) return;
+    dlg = m; dlgFrom = from || null; m.hidden = false; document.body.style.overflow = 'hidden';
+    var f = m.querySelector('button, a'); if (f) f.focus();
+  }
+  function closeDlg(){
+    if (!dlg) return;
+    dlg.hidden = true; document.body.style.overflow = '';
+    if (dlgFrom) dlgFrom.focus();
+    dlg = null;
+  }
+  document.querySelectorAll('.wcmodal').forEach(function(m){
+    m.addEventListener('click', function(e){ if (e.target === m || e.target.hasAttribute('data-close')) closeDlg(); });
+  });
+  document.addEventListener('keydown', function(e){ if (e.key === 'Escape') closeDlg(); });
+
+  function copyText(t, btn){
+    var key = btn.getAttribute('data-i18n');
+    function done(){ btn.textContent = tr('em_copied'); setTimeout(function(){ btn.textContent = tr(key); }, 1600); }
+    function fallback(){
+      var ta = document.createElement('textarea'); ta.value = t; ta.style.position = 'fixed'; ta.style.opacity = '0';
+      document.body.appendChild(ta); ta.select();
+      try { document.execCommand('copy'); done(); } catch (e) {}
+      document.body.removeChild(ta);
+    }
+    if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(t).then(done, fallback); else fallback();
+  }
+
+  function fillEmail(){
+    var e = String(CONTACT.email || '').trim(); if (!e) return;
+    var to = encodeURIComponent(e), su = encodeURIComponent(tr('em_subject'));
+    document.getElementById('emAddr').textContent = e;
+    document.getElementById('emGmail').href = 'https://mail.google.com/mail/?view=cm&fs=1&to=' + to + '&su=' + su;
+    document.getElementById('emOutlook').href = 'https://outlook.live.com/mail/0/deeplink/compose?to=' + to + '&subject=' + su;
+    document.getElementById('emYahoo').href = 'https://compose.mail.yahoo.com/?to=' + to + '&subject=' + su;
+    document.getElementById('emApp').href = 'mailto:' + e + '?subject=' + su;
+    document.getElementById('emCopy').onclick = function(){ copyText(e, this); };
+  }
+  function fillWc(){
+    var id = String(CONTACT.wechatId || '').trim();
+    document.getElementById('wcIdRow').hidden = !id;
+    if (id) {
+      document.getElementById('wcIdVal').textContent = id;
+      document.getElementById('wcCopy').onclick = function(){ copyText(id, this); };
+    }
+  }
+
   function buildContacts(){
     var box = document.getElementById('contacts');
     contactItems().forEach(function(it){
@@ -553,6 +882,10 @@
       a.href = it.h;
       if (it.ext) { a.target = '_blank'; a.rel = 'noopener'; }
       if (it.i === 'WA') a.setAttribute('data-wa', '1');
+      var BR = {'@':'email','GH':'github','in':'linkedin','WA':'whatsapp','WC':'wechat','IG':'instagram','f':'facebook','♪':'tiktok','▶':'youtube','☎':'phone'};
+      if (BR[it.i]) a.setAttribute('data-brand', BR[it.i]);
+      a.addEventListener('click', function(){ a.classList.remove('pop'); void a.offsetWidth; a.classList.add('pop', 'seen'); });
+      if (it.modal) a.addEventListener('click', function(e){ e.preventDefault(); if (it.modal === 'emailbox') fillEmail(); if (it.modal === 'wechat') fillWc(); openDlg(it.modal, a); });
       var badge = document.createElement('span'); badge.className = 'cbadge'; badge.textContent = it.i; badge.setAttribute('aria-hidden', 'true');
       var wrap = document.createElement('span'); wrap.className = 'ctext';
       var lb = document.createElement('b');
@@ -579,4 +912,4 @@
 })();
 </script>
 </body>
-  </html>
+</html>
