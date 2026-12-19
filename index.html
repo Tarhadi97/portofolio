@@ -523,7 +523,6 @@
     <p class="lead" data-i18n="hero_lead"></p>
     <div class="btns">
       <a class="btn primary" href="#visi" data-i18n="hero_cta1"></a>
-      <a class="btn" id="waBtn" href="#kontak" data-i18n="hero_cta2"></a>
       <button class="btn" type="button" id="printBtn" data-i18n="hero_cta3"></button>
     </div>
     <div class="scene" id="scene" aria-hidden="true">
@@ -710,7 +709,6 @@
   </div>
 </div>
 
-<a class="fab" id="waFab" href="#kontak" aria-label="WhatsApp" hidden><span>WA</span></a>
 
 <div class="wrap">
   <footer>
@@ -730,7 +728,7 @@
       hero_hi:"Halo, saya",
       roles:["Operator Proses Manufaktur","Premixing Busa Poliuretan (PU)","Menatap Masa Depan Manufaktur"],
       hero_lead:"Saya mengoperasikan proses premixing busa PU untuk sektor pendingin: menjaga parameter produksi stabil, menangani bahan kimia industri sesuai standar K3, dan terus mengasah kompetensi teknis, dengan visi menjembatani lantai produksi dan teknologi masa depan.",
-      hero_cta1:"Lihat visi saya", hero_cta2:"Chat via WhatsApp", hero_cta3:"Simpan sebagai PDF",
+      hero_cta1:"Lihat visi saya", hero_cta3:"Simpan sebagai PDF",
       st1_t:"4 bagian produksi", st1_d:"Packaging, painting, elektronik, foaming",
       st2_t:"5 bahan kimia", st2_d:"Dikelola dengan teliti dan disiplin",
       st3_t:"Sistem kontrol", st3_d:"Operasi dan monitoring parameter",
@@ -768,7 +766,7 @@
       hero_hi:"Hi, I'm",
       roles:["Manufacturing Process Operator","Polyurethane (PU) Foam Premixing","Looking Toward the Future of Manufacturing"],
       hero_lead:"I run the PU foam premixing process for refrigeration products: keeping production parameters stable, handling industrial chemicals to occupational safety (K3) standards, and continuously building technical skills, with a vision to bridge the production floor and the technology of tomorrow.",
-      hero_cta1:"See my vision", hero_cta2:"Chat on WhatsApp", hero_cta3:"Save as PDF",
+      hero_cta1:"See my vision", hero_cta3:"Save as PDF",
       st1_t:"4 production areas", st1_d:"Packaging, painting, electronics, foaming",
       st2_t:"5 chemicals", st2_d:"Handled with care and discipline",
       st3_t:"Control systems", st3_d:"Operation and parameter monitoring",
@@ -806,7 +804,7 @@
       hero_hi:"你好，我是",
       roles:["制造工艺操作员","聚氨酯（PU）发泡预混","着眼制造业的未来"],
       hero_lead:"我负责制冷产品的 PU 发泡预混工序：保持生产参数稳定，按 K3 职业安全标准处理工业化学品，并不断提升技术能力，目标是连接生产现场与未来技术。",
-      hero_cta1:"查看我的愿景", hero_cta2:"WhatsApp 联系我", hero_cta3:"保存为 PDF",
+      hero_cta1:"查看我的愿景", hero_cta3:"保存为 PDF",
       st1_t:"4 个生产岗位", st1_d:"包装、喷涂、电子、发泡",
       st2_t:"5 种化学品", st2_d:"谨慎且守纪律地处理",
       st3_t:"控制系统", st3_d:"操作与参数监控",
@@ -991,13 +989,7 @@
 
   function updateWa(){
     var link = waLink();
-    var btn = document.getElementById('waBtn'), fab = document.getElementById('waFab');
-    if (link) {
-      btn.href = link; btn.target = '_blank'; btn.rel = 'noopener';
-      fab.href = link; fab.target = '_blank'; fab.rel = 'noopener'; fab.hidden = false;
-      fab.setAttribute('aria-label', 'WhatsApp');
-    }
-    document.querySelectorAll('a.ccard[data-wa]').forEach(function(a){ a.href = link; });
+    document.querySelectorAll('a.ccard[data-wa]').forEach(function(a){ if (link) a.href = link; });
   }
 
   var dlg = null, dlgFrom = null;
