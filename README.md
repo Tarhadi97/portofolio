@@ -1,18 +1,26 @@
-# Tarhadi — Systems Engineering & Sovereign Security Portfolio
+# Tarhadi | Process Operator & Visionary
 
-Repositori resmi portofolio rekayasa perangkat lunak, arsitektur keamanan kriptografi tingkat lanjut, dan pengembangan sistem berkinerja tinggi berbasis **Rust**, **ATS2 (Applied Type System)**, dan **Web Technologies**.
+Portofolio resmi **Tarhadi** — Operator proses busa poliuretan (PU) untuk sektor manufaktur pendingin (*safety-first*) dengan visi menjembatani presisi lantai produksi dan rekayasa teknologi perangkat lunak serta keamanan siber.
 
 ---
 
 ## Live Portfolio Website
-Akses halaman portofolio interaktif secara langsung melalui **GitHub Pages**:
-**[https://github.io](https://github.io "Tarhadi GitHub Pages Portfolio")**
+Akses halaman web portofolio interaktif (mendukung bahasa **Indonesia**, **English**, dan **中文**):
+**[https://github.io](https://github.io "Tarhadi Portfolio GitHub Pages")**
 
 ---
 
-## Sorotan Proyek Keamanan Utama
-* **[AEGIS-ABSOLUTE Core](https://github.com "Tarhadi97 aegis-absolute-core"):** *Post-Quantum & Information-Theoretic Security Engine* berbasis **Rust** dengan jaminan *memory-safety* tingkat kompilator untuk perlindungan data perbankan dan dokumen sensitif.
-* **[AEGIS Sovereign Vault](https://github.com "Tarhadi97 aegis-overeign-vault"):** Brankas kriptografi terverifikasi matematis (*Formal Verification*) menggunakan bahasa **ATS2** dan **C** dengan fitur *Information-Theoretic One-Time Pad*, *3-Way Sovereign Key Splitting*, dan *Zero-Trace RAM Shredding*.
+## Fitur Utama Halaman Portofolio (`index.html`)
+* **Dukungan 3 Bahasa (ID · EN · 中文):** Pengalih bahasa instan (*real-time*) tanpa memuat ulang halaman.
+* **Desain Adaptif & Efek 3D Tilt:** Mendukung tema Gelap/Terang otomatis (*prefers-color-scheme*), bilah progres gulir, dan kartu interaktif 3D.
+* **Keamanan Web Ketat:** Dilengkapi header *Content-Security-Policy (CSP)* tanpa dependensi skrip eksternal, serta modal kontak langsung (termasuk kode QR WeChat `Tarhadi97`).
+* **Siap Cetak (*Print-Ready CV*):** Tata letak khusus saat dicetak atau disimpan sebagai dokumen PDF.
+
+---
+
+## Proyek Keamanan Siber Terkait
+* **[AEGIS-ABSOLUTE Core](https://github.com "AEGIS-ABSOLUTE Core Repository"):** *Post-Quantum & Information-Theoretic Security Engine* berbasis **Rust** dengan jaminan *memory-safety* tingkat kompilator.
+* **[AEGIS Sovereign Vault](https://github.com "AEGIS Sovereign Vault Repository"):** Brankas kriptografi terverifikasi matematis (*Formal Verification*) menggunakan bahasa **ATS2** dan **C** dengan *Information-Theoretic One-Time Pad* dan *Zero-Trace RAM Shredding*.
 
 ---
 
@@ -23,7 +31,7 @@ portofolio/
 ├── .github/workflows/   # Otomatisasi build Rust & deployment GitHub Pages
 ├── src/                 # Modul kode sumber Rust (Memory Management & Core Logic)
 ├── Cargo.toml           # Konfigurasi paket dan dependensi Rust
-├── index.html           # Antarmuka utama halaman web portofolio
+├── index.html           # Halaman utama web portofolio (HTML5, CSS3, Vanilla JS)
 └── README.md            # Dokumentasi repositori
 ```
 
