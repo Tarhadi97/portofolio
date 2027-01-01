@@ -67,7 +67,7 @@ def validate_assets(html_path, root):
         elif candidate.suffix.lower() == ".css":
             css_files.append(candidate)
 
-    css_url = re.compile(r"url\\(\\s*(['\"]?)(.*?)\\1\\s*\\)", re.IGNORECASE)
+    css_url = re.compile(r"url\(\s*(['\"]?)(.*?)\1\s*\)", re.IGNORECASE)
     for css_file in css_files:
         css_text = css_file.read_text(encoding="utf-8")
         for match in css_url.finditer(css_text):
@@ -77,12 +77,18 @@ def validate_assets(html_path, root):
             parsed = urlsplit(value)
             if parsed.scheme or parsed.netloc or value.startswith("//"):
                 continue
-            resolved = resolve_asset(css_file.parent, value)
-            if resolved is None:
+            path = local_path(value)
+            if path is None:
                 continue
-            path, candidate, error = resolved
+            candidate = (css_file.parent / path).resolve()
+            try:
+                candidate.relative_to(root.resolve())
+            except ValueError:
+                error = "path escapes repository root"
+            else:
+                error = "missing file" if not candidate.is_file() else ""
             if error:
-                line = css_text.count("\\n", 0, match.start()) + 1
+                line = css_text.count("\n", 0, match.start()) + 1
                 problems.append(f"{css_file.relative_to(root)}:{line} url({value!r}): {error}")
 
     return problems
