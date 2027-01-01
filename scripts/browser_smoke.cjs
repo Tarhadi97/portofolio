@@ -250,26 +250,44 @@ if (!browserType) throw new Error('Unsupported PW_BROWSER value');
     await page.locator('.reveal').evaluateAll(elements => elements.forEach(el => el.classList.add('in')));
     await page.waitForTimeout(900);
 
-    // Run axe-core against the fully revealed page; fail on serious/critical WCAG violations.
-    await page.addScriptTag({ url: '/portofolio/test-assets/axe.min.js' });
-    const accessibility = await page.evaluate(async () => {
-      const result = await axe.run(document, {
-        runOnly: { type: 'tag', values: ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa'] }
-      });
-      return result.violations.map(v => ({
-        id: v.id,
-        impact: v.impact,
-        description: v.description,
-        help: v.help,
-        nodes: v.nodes.map(n => ({ target: n.target, summary: n.failureSummary }))
+    // Verify both adaptive palettes explicitly instead of relying on the runner's OS default.
+    const accessibility = [];
+    for (const colorScheme of ['light', 'dark']) {
+      await page.emulateMedia({ colorScheme });
+      const themeState = await page.evaluate(() => ({
+        colorScheme: getComputedStyle(document.documentElement).colorScheme,
+        background: getComputedStyle(document.documentElement).getPropertyValue('--bg').trim().toLowerCase(),
+        accent: getComputedStyle(document.documentElement).getPropertyValue('--accent').trim().toLowerCase()
       }));
-    });
+      const expectedTheme = colorScheme === 'light'
+        ? { background: '#f5f9fc', accent: '#08796f' }
+        : { background: '#0b1724', accent: '#2dd4bf' };
+      if (themeState.colorScheme !== colorScheme ||
+          themeState.background !== expectedTheme.background ||
+          themeState.accent !== expectedTheme.accent) {
+        throw new Error('Adaptive ' + colorScheme + ' theme did not apply expected tokens: ' + JSON.stringify(themeState));
+      }
+
+      const violations = await page.evaluate(async () => {
+        const result = await axe.run(document, {
+          runOnly: { type: 'tag', values: ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa'] }
+        });
+        return result.violations.map(v => ({
+          id: v.id,
+          impact: v.impact,
+          description: v.description,
+          help: v.help,
+          nodes: v.nodes.map(n => ({ target: n.target, summary: n.failureSummary }))
+        }));
+      });
+      accessibility.push(...violations.map(v => ({ colorScheme, ...v })));
+    }
     const blockingAccessibility = accessibility.filter(v => v.impact === 'critical' || v.impact === 'serious');
     if (blockingAccessibility.length) {
-      throw new Error('Serious/critical accessibility violations: ' + JSON.stringify(blockingAccessibility));
+      throw new Error('Serious/critical accessibility violations across light/dark themes: ' + JSON.stringify(blockingAccessibility));
     }
     if (accessibility.length) {
-      console.warn('Non-blocking accessibility findings: ' + JSON.stringify(accessibility));
+      console.warn('Non-blocking accessibility findings across light/dark themes: ' + JSON.stringify(accessibility));
     }
 
     // The portfolio must remain useful when JavaScript is unavailable.
