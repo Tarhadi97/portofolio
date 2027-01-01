@@ -250,6 +250,9 @@ if (!browserType) throw new Error('Unsupported PW_BROWSER value');
     await page.locator('.reveal').evaluateAll(elements => elements.forEach(el => el.classList.add('in')));
     await page.waitForTimeout(900);
 
+    // Load axe once, then scan each emulated color scheme independently.
+    await page.addScriptTag({ url: '/portofolio/test-assets/axe.min.js' });
+
     // Verify both adaptive palettes explicitly instead of relying on the runner's OS default.
     const accessibility = [];
     for (const colorScheme of ['light', 'dark']) {
