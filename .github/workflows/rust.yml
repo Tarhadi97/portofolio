@@ -73,6 +73,13 @@ jobs:
     permissions:
       contents: read
     steps:
+      - name: Download exact source revision for live audit
+        env:
+          SOURCE_SHA: ${{ github.sha }}
+        run: |
+          set -euo pipefail
+          archive_url="https://codeload.github.com/${GITHUB_REPOSITORY}/tar.gz/${SOURCE_SHA}"
+          curl --fail --location --silent --show-error "$archive_url" | tar --extract --gzip --strip-components=1 --directory "$GITHUB_WORKSPACE"
       - name: Check published HTML and required assets
         env:
           SITE_URL: https://tarhadi97.github.io/portofolio
@@ -107,4 +114,6 @@ jobs:
           wasm_magic="$(od -An -tx1 -N4 /tmp/tarhadi_core.wasm | tr -d ' \n')"
           test "$wasm_magic" = "0061736d"
 
-          echo "Published HTML, CSS, JavaScript, and WebAssembly assets passed live checks."
+          python3 scripts/check_live_headers.py "$SITE_URL/"
+
+          echo "Published HTML, CSS, JavaScript, WebAssembly, and HTTP policy checks passed."
