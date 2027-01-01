@@ -1,74 +1,77 @@
 # Portfolio Security Review
 
 **Review date:** 2027-01-01  
-**Reviewed revision:** `22e003ffe545ba69c7d668e07c8be9da10c3c18d83ddd506d37a3a3c38e9c0e4`  
-**Scope:** Static source review of `index.html` and inline browser code. This is not a penetration test or a server-configuration audit.
+**Reviewed revision:** `e9734d0fcfa9cfb8640bf1c345750d8240762f12af28af50726d8b34bce115b8`  
+**Scope:** Static source review of `index.html`, `scripts/main.js`, and the current Content Security Policy (CSP). This is not a penetration test, a hosting-header audit, or a guarantee that the deployed site is vulnerability-free.
 
 ## Executive summary
 
-The reviewed source has a relatively small client-side attack surface. No external JavaScript or CSS dependencies were found. The scan found no `innerHTML`, `eval()`, or `document.write()` calls. Three `target="_blank"` anchors were found and all use `rel="noopener"`.
-
-The main hardening opportunity is the current Content Security Policy (CSP), which permits inline scripts and styles. This review does not establish that the deployed site is vulnerability-free.
+The portfolio uses same-origin JavaScript and CSS files. The current CSP blocks inline executable scripts, while still allowing inline styles. That remaining style allowance is relevant because the interface updates CSS properties at runtime for dialogs, pointer effects, and motion. No claim of complete security is made by this source review.
 
 ## Findings
 
-### 1. CSP permits inline scripts and styles — hardening opportunity
+### 1. CSP blocks inline scripts; inline styles remain allowed
 
-Current policy:
+Current policy in `index.html`:
 
 ```text
-default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src 'self' data:; base-uri 'none'; form-action 'none'
+default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; base-uri 'none'; form-action 'none'
 ```
 
-`default-src 'none'` is a restrictive baseline. However, `script-src 'unsafe-inline'` weakens protection against script injection, and `style-src 'unsafe-inline'` permits inline styling. The image policy allows same-origin and data-URL images, currently used by embedded imagery and the favicon.
+- `script-src 'self'` permits scripts loaded from the same origin and does not include `'unsafe-inline'`.
+- `style-src 'self' 'unsafe-inline'` permits same-origin stylesheets and inline style attributes/blocks.
+- The page loads its executable application code from `scripts/main.js`. Its JSON-LD metadata block is structured data, not executable application JavaScript.
+- Runtime code writes style properties for modal scroll locking, temporary clipboard fallback positioning, and CSS custom properties used by visual effects. Removing `'unsafe-inline'` from `style-src` without redesigning those behaviors may break functionality.
 
-**Recommendation:** Move inline JavaScript and CSS into same-origin files in a separate, tested change. Then remove `unsafe-inline` from the applicable directives. Do not add a nonce or hash mechanically; account for static GitHub Pages delivery and runtime-generated styles. Validate all paths and browser behavior before deployment.
+The CSP is delivered through an HTML meta element. This review does not verify response headers or any additional policy configured by the hosting platform.
 
-### 2. No external script or stylesheet dependencies found
+**Recommendation:** Keep the current policy documented accurately. If tightening `style-src` further, first replace runtime style writes with CSS classes or another compatible design, then test dialogs, clipboard fallback, responsive behavior, and motion in real browsers. Do not add nonces or hashes mechanically.
 
-No external `script src` or external CSS link was found in the reviewed HTML. This reduces third-party script supply-chain exposure.
+### 2. Same-origin frontend dependencies
 
-**Recommendation:** Preserve this property unless a dependency is justified, pinned, and reviewed.
+The reviewed HTML loads the main stylesheet from `styles/main.css` and application code from `scripts/main.js`. No third-party JavaScript or stylesheet URL is declared in those references.
 
-### 3. New-tab links checked
+**Recommendation:** Preserve the small dependency surface. Pin and review any future third-party dependency before adding it.
 
-Three `target="_blank"` anchors were found; all include `rel="noopener"`.
+### 3. New-tab links
 
-**Recommendation:** Keep this protection on future links opening a new browsing context. Add `noreferrer` only if suppressing referrer information is also desired.
+The reviewed email-provider links that open a new tab use `rel="noopener"`.
 
-### 4. DOM construction patterns
+**Recommendation:** Keep `noopener` on links using `target="_blank"`. Add `noreferrer` only when suppressing referrer information is also intended.
 
-No `innerHTML`, `eval()`, or `document.write()` calls were found. Contact cards are assembled with DOM methods and text content. Static SVG icon strings are parsed as SVG XML before insertion.
+### 4. DOM construction and user-controlled content
 
-**Recommendation:** Continue using `textContent` and safe DOM APIs. Validate future user-controlled URLs and never pass untrusted content into HTML or SVG parsing.
+The prior source review did not identify `innerHTML`, `eval()`, or `document.write()` usage. Continue preferring `textContent` and explicit DOM APIs when constructing interface content. This is a source observation, not proof that every data flow is safe.
 
-### 5. Contact obfuscation is not encryption
+**Recommendation:** Validate future externally supplied URLs and avoid inserting untrusted strings as HTML or SVG markup.
 
-Email and WhatsApp values are decoded with `atob()`. Base64 is reversible and only mildly obstructs automated harvesting; it does not protect secrets.
+### 5. Public contact information
 
-**Recommendation:** Treat these values as public contact information. Never put credentials, API keys, tokens, or private data in the page source.
+Contact details embedded in or decoded by frontend code are public to visitors. Encoding such as Base64 is reversible and is not encryption.
+
+**Recommendation:** Never place credentials, API keys, access tokens, or private information in the static site.
 
 ### 6. Automated checks have limits
 
-Browser smoke tests and axe-core checks cover important regressions, but cannot establish complete keyboard, screen-reader, privacy, or mobile-browser correctness.
+Browser smoke tests and axe-core checks detect selected regressions. They do not establish complete keyboard, screen-reader, privacy, browser-compatibility, or security correctness.
 
-**Recommendation:** Perform manual keyboard and screen-reader checks after significant UI changes. Test clipboard and deep-link fallbacks on actual supported devices.
+**Recommendation:** Continue manual keyboard and assistive-technology checks after significant UI changes, and test clipboard and deep-link fallbacks on supported devices.
 
-## Validation evidence
+## Validation evidence and limitations
 
-- No external JavaScript or CSS URLs found in the reviewed HTML.
-- No `innerHTML`, `eval()`, or `document.write()` calls found.
-- Three new-tab anchors found; all include `rel="noopener"`.
-- Two inline script blocks found, consistent with the current CSP allowance.
-- Existing CI includes browser smoke tests and axe-core WCAG checks. These are regression checks, not security certification.
+- The reviewed HTML references same-origin `styles/main.css` and `scripts/main.js`.
+- The current CSP contains `script-src 'self'` and `style-src 'self' 'unsafe-inline'`.
+- The application code performs runtime style writes; therefore the remaining inline-style allowance is not described as unnecessary.
+- Automated browser and accessibility checks are regression tests, not security certification.
+- No live penetration test, hosting response-header audit, or exhaustive dependency audit was performed as part of this review.
 
 ## Priority plan
 
-1. **High:** Refactor inline JavaScript and CSS into same-origin files, then tighten CSP without `unsafe-inline`.
-2. **Medium:** Add automated regression checks for CSP directives and external-link `rel` attributes.
-3. **Medium:** Add manual screen-reader and device-level verification to release review.
-4. **Ongoing:** Keep public contact details free of secrets and validate future externally supplied URLs.
+1. **High:** Preserve the restrictive script policy and prevent accidental reintroduction of `'unsafe-inline'` under `script-src`.
+2. **Medium:** Consider replacing runtime style mutations with CSS state classes before attempting to remove `'unsafe-inline'` from `style-src`.
+3. **Medium:** Keep automated CSP and external-link regression checks aligned with the actual policy.
+4. **Ongoing:** Keep secrets out of public frontend code and review future external dependencies and URL handling.
 
 ## Conclusion
 
-No obvious dangerous DOM sinks or third-party script dependencies were identified in this source review. The principal hardening opportunity is the current CSP allowance for inline JavaScript and CSS. The site should not be described as fully secure on the basis of this review alone.
+The current policy is materially stronger for scripts than the previous review described: inline executable scripts are not permitted by `script-src`. Inline styles remain permitted for compatibility with runtime style updates. This review is limited to the inspected source and must not be interpreted as a security certification.
