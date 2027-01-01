@@ -33,6 +33,7 @@ const STATUS_OK: i32 = 0;
 const STATUS_NULL_CHECKSUM: i32 = -1;
 const STATUS_CAPACITY_EXCEEDED: i32 = -2;
 const STATUS_NULL_BUFFER: i32 = -3;
+const STATUS_LENGTH_TOO_LARGE: i32 = -4;
 
 /// Sanitizes bytes in place and returns a non-cryptographic rolling checksum.
 ///
@@ -59,11 +60,13 @@ fn sanitize_and_checksum(bytes: &mut [u8], entropy: u64) -> u64 {
 /// Sanitizes a caller-owned buffer without using the legacy global buffer.
 ///
 /// Returns 0 on success, -1 when `checksum_out` is null, -2 when `len`
-/// exceeds `capacity`, and -3 when a non-empty buffer pointer is null.
+/// exceeds `capacity`, -3 when a non-empty buffer pointer is null, and -4
+/// when `len` exceeds Rust's maximum supported slice length (`isize::MAX`).
 ///
 /// # Safety
 ///
-/// When `len > 0`, `buffer` must point to at least `len` writable bytes.
+/// When `len > 0`, `buffer` must point to at least `len` writable bytes and
+/// `len` must not exceed `isize::MAX` (enforced by this function).
 /// `checksum_out` must point to one writable, properly aligned `u64`.
 /// The caller must ensure exclusive access to both memory regions for the
 /// duration of the call. The declared capacity is checked but cannot prove
@@ -81,6 +84,9 @@ pub unsafe extern "C" fn sanitize_buffer_v2(
     }
     if len > capacity {
         return STATUS_CAPACITY_EXCEEDED;
+    }
+    if len > isize::MAX as usize {
+        return STATUS_LENGTH_TOO_LARGE;
     }
     if len > 0 && buffer.is_null() {
         return STATUS_NULL_BUFFER;
@@ -145,8 +151,8 @@ pub extern "C" fn purge_memory() {
 #[cfg(test)]
 mod tests {
     use super::{
-        sanitize_and_checksum, sanitize_buffer_v2, STATUS_CAPACITY_EXCEEDED, STATUS_NULL_BUFFER,
-        STATUS_NULL_CHECKSUM, STATUS_OK,
+        sanitize_and_checksum, sanitize_buffer_v2, STATUS_CAPACITY_EXCEEDED,
+        STATUS_LENGTH_TOO_LARGE, STATUS_NULL_BUFFER, STATUS_NULL_CHECKSUM, STATUS_OK,
     };
 
     #[test]
@@ -219,6 +225,25 @@ mod tests {
 
         assert_eq!(status, STATUS_CAPACITY_EXCEEDED);
         assert_eq!(&input, b"safe");
+        assert_eq!(checksum, 77);
+    }
+
+    #[test]
+    fn v2_rejects_length_larger_than_isize_max_without_dereferencing_buffer() {
+        let mut checksum = 77;
+        let oversized_len = (isize::MAX as usize).saturating_add(1);
+
+        let status = unsafe {
+            sanitize_buffer_v2(
+                core::ptr::null_mut(),
+                oversized_len,
+                usize::MAX,
+                0,
+                &mut checksum,
+            )
+        };
+
+        assert_eq!(status, STATUS_LENGTH_TOO_LARGE);
         assert_eq!(checksum, 77);
     }
 
