@@ -13,7 +13,7 @@ class PortfolioParser(HTMLParser):
         self.ids = []
         self.fragments = []
         self.external_blank_links = []
-        self.errors = []
+        self.images_missing_alt = []
 
     def handle_starttag(self, tag, attrs):
         attrs = dict(attrs)
@@ -29,6 +29,9 @@ class PortfolioParser(HTMLParser):
             rel = set((attrs.get("rel") or "").lower().split())
             if not {"noopener", "noreferrer"}.intersection(rel):
                 self.external_blank_links.append(self.getpos())
+
+        if tag == "img" and "alt" not in attrs:
+            self.images_missing_alt.append(self.getpos())
 
 
 def main():
@@ -46,6 +49,7 @@ def main():
         "duplicate HTML id attributes": duplicates,
         "fragment links without matching id": missing_fragments,
         "target=_blank links missing noopener/noreferrer": parser.external_blank_links,
+        "img elements missing alt attributes": parser.images_missing_alt,
     }
 
     failed = False
@@ -56,7 +60,7 @@ def main():
         else:
             print(f"PASS: {label}")
 
-    if not re.search(r"<!doctype\s+html\s*>", source, re.IGNORECASE):
+    if not re.search(r"<!doctype\\s+html\\s*>", source, re.IGNORECASE):
         failed = True
         print("FAIL: missing HTML5 doctype")
     else:
