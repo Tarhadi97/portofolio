@@ -76,7 +76,7 @@ Batch lanjutan untuk meningkatkan keandalan portofolio dalam **satu PR**. Peruba
 1. Menambahkan validator aset lokal HTML untuk `src`, `href`, dan `poster`, serta URL aset lokal di CSS.
 2. Validator mengabaikan URL eksternal, data URI, dan fragment, tetapi menolak aset lokal yang hilang atau path yang keluar dari root repository.
 3. Menambah regression tests untuk aset valid, file HTML/CSS yang hilang, path traversal, dan pengecualian URL eksternal/data.
-4. Menambah pemeriksaan satu `<h1>` yang berisi teks dan satu meta description yang tidak kosong.
+4. Menambah pemeriksaan `<h1>` utama yang berisi teks dan satu meta description yang tidak kosong.
 5. Menambah regression tests untuk meta description dan primary heading yang hilang/kosong.
 6. Memasukkan validasi aset ke workflow quality checks.
 7. Menambah browser smoke test pada konteks JavaScript dinonaktifkan untuk memastikan ringkasan profesional fallback tetap dapat dibaca.
