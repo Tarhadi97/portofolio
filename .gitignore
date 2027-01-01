@@ -1,0 +1,19 @@
+# Rust build artifacts
+/target/
+
+# Node.js dependencies and generated browser-test output
+/node_modules/
+/playwright-report/
+/test-results/
+/blob-report/
+
+# Local environment files (keep example templates tracked)
+.env
+.env.*
+!.env.example
+
+# Editor and operating-system files
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
