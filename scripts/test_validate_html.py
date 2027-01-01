@@ -7,7 +7,7 @@ from scripts.validate_html import validate_csp
 SAFE_POLICY = (
     "default-src 'none'; script-src 'self'; "
     "style-src 'self' 'unsafe-inline'; img-src 'self' data:; "
-    "base-uri 'none'; form-action 'none'"
+    "base-uri 'none'; form-action 'none'; object-src 'none'"
 )
 
 
