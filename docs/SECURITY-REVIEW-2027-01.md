@@ -1,7 +1,7 @@
 # Portfolio Security Review
 
 **Review date:** 2027-01-01  
-**Reviewed revision:** `0d73dc73a2a78c313ef30886286e497e606e2a545638b8578d6f90e1e1fc7b39`  
+**Reviewed baseline revision:** `2d267611b8ed55460a9ae890f4d2f7973baa2004fac32ab6e188a6964116def5`  
 **Scope:** Static source review of `index.html`, `scripts/main.js`, and the current Content Security Policy (CSP). This is not a penetration test, a hosting-header audit, or a guarantee that the deployed site is vulnerability-free.
 
 ## Executive summary
@@ -9,6 +9,8 @@
 The portfolio uses same-origin JavaScript and CSS files. The current CSP blocks inline executable scripts, while still allowing inline styles. That remaining style allowance is relevant because the interface updates CSS properties at runtime for dialogs, pointer effects, and motion. No claim of complete security is made by this source review.
 
 ## Findings
+
+This review was refreshed against the baseline revision above after a repository-wide source and workflow inspection. The follow-up fixes are being proposed separately in branch `fix/portfolio-audit-2027-01`; this document describes the baseline and does not claim that those proposed changes have already passed CI or been deployed.
 
 ### 1. CSP blocks inline scripts; inline styles remain allowed
 
@@ -52,7 +54,13 @@ Contact details embedded in or decoded by frontend code are public to visitors. 
 
 **Recommendation:** Never place credentials, API keys, access tokens, or private information in the static site.
 
-### 6. Automated checks have limits
+### 6. Reveal animation regression in the baseline stylesheet
+
+The baseline `styles/main.css` ends with a global `.reveal` rule that forces `opacity: 1`, `translate: none`, `scale: 1`, and `rotate: none` using `!important`. Those declarations override the reveal states defined earlier in the stylesheet, so the IntersectionObserver still adds `.in` but the intended scroll-entry animation is visually disabled. The accompanying horizontal-overflow clipping rule is independent and should remain in place.
+
+**Recommendation:** Remove the global reveal override, preserve the horizontal overflow guard, and add a browser regression test that checks a reveal element transitions from its hidden state to its visible state when it enters the viewport.
+
+### 7. Automated checks have limits
 
 Browser smoke tests and axe-core checks detect selected regressions. They do not establish complete keyboard, screen-reader, privacy, browser-compatibility, or security correctness.
 
