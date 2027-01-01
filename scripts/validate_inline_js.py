@@ -7,28 +7,35 @@ import sys
 import tempfile
 
 
+JAVASCRIPT_TYPES = {"", "text/javascript", "application/javascript", "module"}
+
+
 class InlineScriptParser(HTMLParser):
     def __init__(self):
         super().__init__(convert_charrefs=False)
         self.scripts = []
         self._current = None
-        self._attrs = {}
+        self._is_javascript = False
 
     def handle_starttag(self, tag, attrs):
         if tag.lower() == "script":
-            self._attrs = dict(attrs)
-            self._current = []
+            attrs = dict(attrs)
+            script_type = attrs.get("type", "").strip().lower()
+            self._is_javascript = (
+                not attrs.get("src") and script_type in JAVASCRIPT_TYPES
+            )
+            self._current = [] if self._is_javascript else None
 
     def handle_data(self, data):
         if self._current is not None:
             self._current.append(data)
 
     def handle_endtag(self, tag):
-        if tag.lower() == "script" and self._current is not None:
-            if not self._attrs.get("src"):
+        if tag.lower() == "script":
+            if self._current is not None:
                 self.scripts.append("".join(self._current))
             self._current = None
-            self._attrs = {}
+            self._is_javascript = False
 
 
 def main():
