@@ -32,6 +32,10 @@ jobs:
         run: python3 -m unittest -v scripts.test_validate_html
       - name: Validate inline JavaScript syntax
         run: python3 scripts/validate_inline_js.py index.html
+      - name: Validate JavaScript dangerous-sink baseline
+        run: python3 scripts/validate_js_security.py scripts/main.js
+      - name: Run JavaScript security guard regression tests
+        run: python3 -m unittest -v scripts.test_validate_js_security
       - name: Validate local HTML and stylesheet assets
         run: python3 scripts/validate_assets.py index.html .
       - name: Compile-check Python validation scripts
