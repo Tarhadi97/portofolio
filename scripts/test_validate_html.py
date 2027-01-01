@@ -137,6 +137,10 @@ class PortfolioHtmlTests(unittest.TestCase):
         html = VALID_HTML.replace("<h1>Portfolio</h1>", "<h1> </h1>")
         self.assertTrue(validate_html(html)["primary heading"])
 
+    def test_rejects_multiple_primary_headings(self):
+        html = VALID_HTML.replace("</h1>", "</h1><h1>Second heading</h1>")
+        self.assertTrue(validate_html(html)["primary heading"])
+
 
 if __name__ == "__main__":
     unittest.main()
