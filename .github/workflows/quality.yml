@@ -60,8 +60,8 @@ jobs:
       - name: Run all host tests
         run: cargo test --locked --all-targets
       - name: Run host Clippy
-        run: cargo clippy --locked --all-targets -- -D warnings
+        run: cargo clippy --locked --release --all-targets -- -D warnings
       - name: Run WebAssembly Clippy
-        run: cargo clippy --locked --target wasm32-unknown-unknown -- -D warnings
+        run: cargo clippy --locked --release --target wasm32-unknown-unknown -- -D warnings
       - name: Build WebAssembly
         run: cargo build --locked --release --target wasm32-unknown-unknown
