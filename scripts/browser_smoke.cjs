@@ -34,11 +34,61 @@ const { chromium } = require('playwright');
       throw new Error('Indonesian language switch did not restore document language');
     }
 
+
+    // Mobile navigation must open and close predictably.
+    const menuButton = page.locator('#menuBtn');
+    const navLinks = page.locator('#navlinks');
+    await menuButton.click();
+    if (await menuButton.getAttribute('aria-expanded') !== 'true' || !(await navLinks.evaluate(el => el.classList.contains('open')))) {
+      throw new Error('Mobile navigation did not open');
+    }
+    await navLinks.locator('a[href^="#"]').first().click();
+    if (await menuButton.getAttribute('aria-expanded') !== 'false' || await navLinks.evaluate(el => el.classList.contains('open'))) {
+      throw new Error('Mobile navigation did not close after selecting a link');
+    }
+
+    // Contact dialogs must open, close with Escape, and restore focus.
+    const emailCard = page.locator('#contacts a[data-brand="email"]');
+    await emailCard.click();
+    const emailDialog = page.locator('#emailbox');
+    if (await emailDialog.isHidden()) throw new Error('Email dialog did not open');
+    await page.keyboard.press('Escape');
+    if (!(await emailDialog.isHidden())) throw new Error('Email dialog did not close with Escape');
+    if (!(await emailCard.evaluate(el => el === document.activeElement))) {
+      throw new Error('Focus was not restored to the email contact trigger');
+    }
+
+    const wechatCard = page.locator('#contacts a[data-brand="wechat"]');
+    await wechatCard.click();
+    const wechatDialog = page.locator('#wechat');
+    if (await wechatDialog.isHidden()) throw new Error('WeChat dialog did not open');
+    await wechatDialog.locator('[data-close]').click();
+    if (!(await wechatDialog.isHidden())) throw new Error('WeChat dialog did not close from its close button');
+
+    // The page should not introduce horizontal overflow at the mobile viewport.
+    const mobileWidth = await page.evaluate(() => ({
+      viewport: document.documentElement.clientWidth,
+      content: document.documentElement.scrollWidth
+    }));
+    if (mobileWidth.content > mobileWidth.viewport + 1) {
+      throw new Error('Horizontal overflow at mobile viewport: ' + JSON.stringify(mobileWidth));
+    }
+
+    // Recheck a desktop viewport for unexpected horizontal overflow.
+    await page.setViewportSize({ width: 1440, height: 900 });
+    const desktopWidth = await page.evaluate(() => ({
+      viewport: document.documentElement.clientWidth,
+      content: document.documentElement.scrollWidth
+    }));
+    if (desktopWidth.content > desktopWidth.viewport + 1) {
+      throw new Error('Horizontal overflow at desktop viewport: ' + JSON.stringify(desktopWidth));
+    }
+
     if (pageErrors.length) {
       throw new Error('Browser JavaScript errors: ' + pageErrors.join(' | '));
     }
 
-    console.log('PASS: HTTP response, title, three language switches, and browser runtime');
+    console.log('PASS: HTTP/title, language switching, mobile navigation, contact dialogs, responsive overflow, and browser runtime');
   } finally {
     await browser.close();
   }
