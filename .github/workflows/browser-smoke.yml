@@ -27,6 +27,12 @@ jobs:
       - name: Install Chromium
         working-directory: source
         run: npx playwright install --with-deps chromium
+      - name: Stage site under GitHub Pages project path
+        working-directory: source
+        run: |
+          mkdir -p portofolio
+          cp index.html portofolio/
+          cp -R styles scripts portofolio/
       - name: Start local portfolio server
         working-directory: source
         run: |
