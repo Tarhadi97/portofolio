@@ -283,15 +283,15 @@
     document.querySelectorAll('a.ccard[data-wa]').forEach(function(a){ if (link) a.href = link; });
   }
 
-  var dlg = null, dlgFrom = null;
+  var dlg = null, dlgFrom = null, dlgPreviousOverflow = '';
   function openDlg(id, from){
     var m = document.getElementById(id); if (!m) return;
-    dlg = m; dlgFrom = from || null; m.hidden = false; document.body.style.overflow = 'hidden';
+    dlg = m; dlgFrom = from || null; dlgPreviousOverflow = document.body.style.overflow; m.hidden = false; document.body.style.overflow = 'hidden';
     var f = m.querySelector('button, a'); if (f) f.focus();
   }
   function closeDlg(){
     if (!dlg) return;
-    dlg.hidden = true; document.body.style.overflow = '';
+    dlg.hidden = true; document.body.style.overflow = dlgPreviousOverflow; dlgPreviousOverflow = '';
     if (dlgFrom) dlgFrom.focus();
     dlg = null;
   }
