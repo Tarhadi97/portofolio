@@ -31,13 +31,25 @@ Website menyediakan pilihan bahasa Indonesia, English, dan 中文. Halaman utama
 portofolio/
 ├── .github/
 │   └── workflows/
-│       └── rust.yml   # Workflow build WebAssembly dan deploy GitHub Pages
+│       ├── quality.yml        # Pemeriksaan HTML, JavaScript, Rust, dan build WASM
+│       ├── browser-smoke.yml  # Pengujian browser Chromium dan aksesibilitas
+│       └── rust.yml           # Build WASM dan deployment GitHub Pages
+├── docs/
+│   └── RUST-WASM-BUFFER-API-V2.md
+├── scripts/
+│   ├── main.js
+│   ├── validate_html.py
+│   ├── test_validate_html.py
+│   ├── validate_inline_js.py
+│   └── browser_smoke.cjs
+├── styles/
+│   └── main.css
 ├── src/
-│   └── lib.rs         # Library Rust
-├── Cargo.toml         # Metadata dan konfigurasi paket Rust
-├── index.html         # Website portofolio (HTML, CSS, JavaScript)
-├── README.md          # Dokumentasi repositori
-└── COPYRIGHT.md      # Pemberitahuan hak cipta dan penggunaan
+│   └── lib.rs
+├── Cargo.toml
+├── index.html
+├── README.md
+└── COPYRIGHT.md
 ```
 
 ## API Rust/WebAssembly dan batasan keamanan
@@ -86,11 +98,15 @@ Hasil build berada di:
 target/wasm32-unknown-unknown/release/
 ```
 
-## Deployment
+## Deployment dan pemeriksaan otomatis
 
-Workflow GitHub Actions berada di `.github/workflows/rust.yml`. Workflow tersebut dikonfigurasi untuk membangun artefak WebAssembly, menyiapkan `index.html`, lalu mengirim artefak ke GitHub Pages ketika ada push ke branch `main`.
+GitHub Actions menjalankan tiga workflow dengan tanggung jawab berbeda:
 
-Keberhasilan deployment bergantung pada konfigurasi GitHub Pages, izin workflow, dan status eksekusi GitHub Actions. Periksa tab **Actions** pada repositori untuk status build/deploy terbaru.
+1. **Portfolio Quality Checks** (`.github/workflows/quality.yml`) — berjalan pada pull request ke `main` dan push ke `main`. Memeriksa struktur HTML, aturan CSP, sintaks JavaScript inline, format Rust, unit test, Clippy, dan build WebAssembly.
+2. **Browser smoke tests** (`.github/workflows/browser-smoke.yml`) — berjalan pada pull request ke `main` dan push ke `main`. Menjalankan pengujian Chromium untuk alur antarmuka dan pemeriksaan aksesibilitas otomatis yang tercakup dalam skrip browser.
+3. **Deploy Rust Wasm** (`.github/workflows/rust.yml`) — berjalan ketika ada push ke `main`. Membangun artefak WebAssembly, menyiapkan file website, lalu menerbitkan hasilnya ke GitHub Pages.
+
+Status workflow terbaru dapat diperiksa pada tab **Actions** di repositori. Status workflow yang berhasil merupakan bukti bahwa pemeriksaan otomatis yang didefinisikan telah lulus, bukan jaminan bahwa semua kemungkinan bug atau masalah keamanan telah ditemukan.
 
 ## Hak cipta dan penggunaan
 
