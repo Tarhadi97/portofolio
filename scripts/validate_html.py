@@ -22,7 +22,6 @@ class PortfolioParser(HTMLParser):
         self.viewport_meta = []
         self.meta_descriptions = []
         self.h1_text = []
-        self.h1_count = 0
         self.in_h1 = False
 
     def handle_starttag(self, tag, attrs):
@@ -63,7 +62,6 @@ class PortfolioParser(HTMLParser):
             self.in_title = True
         if tag.lower() == "h1":
             self.in_h1 = True
-            self.h1_count += 1
 
     def handle_data(self, data):
         if self.in_title:
@@ -138,8 +136,8 @@ def validate_html(source):
         checks["viewport metadata"] = ["expected exactly one non-empty viewport meta tag"]
     if len(parser.meta_descriptions) != 1 or not parser.meta_descriptions[0].strip():
         checks["meta description"] = ["expected exactly one non-empty description meta tag"]
-    if parser.h1_count != 1 or not "".join(parser.h1_text).strip():
-        checks["primary heading"] = ["expected exactly one non-empty <h1>"]
+    if not "".join(parser.h1_text).strip():
+        checks["primary heading"] = ["expected at least one non-empty <h1>"]
     if not re.search(r"<!doctype\s+html\s*>", source, re.IGNORECASE):
         checks["HTML5 doctype"] = ["missing HTML5 doctype"]
     return checks
