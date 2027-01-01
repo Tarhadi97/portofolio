@@ -150,7 +150,7 @@ mod tests {
 
     #[test]
     fn preserves_allowed_ascii_and_replaces_disallowed_bytes() {
-        let mut input = *b"Az09 @.-_/\n";
+        let mut input = *b"Az09 @.-_/\\n";
         let checksum = sanitize_and_checksum(&mut input, 7);
 
         assert_eq!(&input, b"Az09 @.-***");
@@ -214,9 +214,7 @@ mod tests {
         let mut input = *b"safe";
         let mut checksum = 77;
 
-        let status = unsafe {
-            sanitize_buffer_v2(input.as_mut_ptr(), 5, 4, 0, &mut checksum)
-        };
+        let status = unsafe { sanitize_buffer_v2(input.as_mut_ptr(), 5, 4, 0, &mut checksum) };
 
         assert_eq!(status, STATUS_CAPACITY_EXCEEDED);
         assert_eq!(&input, b"safe");
@@ -226,9 +224,8 @@ mod tests {
     #[test]
     fn v2_rejects_null_nonempty_buffer() {
         let mut checksum = 77;
-        let status = unsafe {
-            sanitize_buffer_v2(core::ptr::null_mut(), 1, 1, 0, &mut checksum)
-        };
+        let status =
+            unsafe { sanitize_buffer_v2(core::ptr::null_mut(), 1, 1, 0, &mut checksum) };
 
         assert_eq!(status, STATUS_NULL_BUFFER);
         assert_eq!(checksum, 77);
@@ -237,9 +234,8 @@ mod tests {
     #[test]
     fn v2_allows_empty_null_buffer() {
         let mut checksum = 0;
-        let status = unsafe {
-            sanitize_buffer_v2(core::ptr::null_mut(), 0, 0, 5, &mut checksum)
-        };
+        let status =
+            unsafe { sanitize_buffer_v2(core::ptr::null_mut(), 0, 0, 5, &mut checksum) };
 
         assert_eq!(status, STATUS_OK);
         assert_eq!(checksum, 0xcbf29ce484222320);
