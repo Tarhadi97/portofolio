@@ -151,8 +151,8 @@ pub extern "C" fn purge_memory() {
 #[cfg(test)]
 mod tests {
     use super::{
-        sanitize_and_checksum, sanitize_buffer_v2, STATUS_CAPACITY_EXCEEDED, STATUS_NULL_BUFFER,
-        STATUS_LENGTH_TOO_LARGE, STATUS_NULL_CHECKSUM, STATUS_OK,
+        sanitize_and_checksum, sanitize_buffer_v2, STATUS_CAPACITY_EXCEEDED,
+        STATUS_LENGTH_TOO_LARGE, STATUS_NULL_BUFFER, STATUS_NULL_CHECKSUM, STATUS_OK,
     };
 
     #[test]
