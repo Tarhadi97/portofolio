@@ -15,7 +15,7 @@ concurrency:
 
 jobs:
   html-static-checks:
-    name: HTML static checks
+    name: HTML and JavaScript static checks
     runs-on: ubuntu-latest
     steps:
       - name: Download source archive
@@ -28,6 +28,8 @@ jobs:
           curl --fail --location --silent --show-error "$archive_url" | tar --extract --gzip --strip-components=1 --directory "$GITHUB_WORKSPACE"
       - name: Validate portfolio structure
         run: python3 scripts/validate_html.py index.html
+      - name: Validate inline JavaScript syntax
+        run: python3 scripts/validate_inline_js.py index.html
 
   rust-quality:
     name: Rust format, lint, and WASM build
