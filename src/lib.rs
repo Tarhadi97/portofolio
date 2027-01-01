@@ -154,7 +154,7 @@ mod tests {
         let mut input = *b"Az09 @.-_/\\n";
         let checksum = sanitize_and_checksum(&mut input, 7);
 
-        assert_eq!(&input, b"Az09 @.-***");
+        assert_eq!(&input, b"Az09 @.-***n");
         assert_ne!(checksum, 0);
     }
 
