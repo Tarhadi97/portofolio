@@ -165,7 +165,7 @@ const { chromium } = require('playwright');
 
 
     // Run axe-core against the rendered page; fail on serious/critical WCAG violations.
-    await page.addScriptTag({ path: require.resolve('axe-core/axe.min.js') });
+    await page.addScriptTag({ url: '/portofolio/test-assets/axe.min.js' });
     const accessibility = await page.evaluate(async () => {
       const result = await axe.run(document, {
         runOnly: { type: 'tag', values: ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa'] }
