@@ -17,6 +17,7 @@ jobs:
   html-static-checks:
     name: HTML and JavaScript static checks
     runs-on: ubuntu-latest
+    timeout-minutes: 5
     steps:
       - name: Download source archive
         env:
@@ -25,16 +26,19 @@ jobs:
           set -euo pipefail
           archive_url="https://codeload.github.com/${GITHUB_REPOSITORY}/tar.gz/${SOURCE_SHA}"
           curl --fail --location --silent --show-error "$archive_url" | tar --extract --gzip --strip-components=1 --directory "$GITHUB_WORKSPACE"
-      - name: Validate portfolio structure
+      - name: Validate portfolio structure and security baseline
         run: python3 scripts/validate_html.py index.html
-      - name: Test CSP validator
-        run: python3 -m unittest scripts.test_validate_html
+      - name: Run HTML and CSP regression tests
+        run: python3 -m unittest -v scripts.test_validate_html
       - name: Validate inline JavaScript syntax
         run: python3 scripts/validate_inline_js.py index.html
+      - name: Compile-check Python validation scripts
+        run: python3 -m compileall -q scripts
 
   rust-quality:
-    name: Rust format, lint, and WASM build
+    name: Rust format, tests, lint, and WASM build
     runs-on: ubuntu-latest
+    timeout-minutes: 10
     steps:
       - name: Download source archive
         env:
@@ -51,9 +55,13 @@ jobs:
           components: rustfmt, clippy
       - name: Check formatting
         run: cargo fmt --all -- --check
-      - name: Run host unit tests
-        run: cargo test --locked --lib
-      - name: Run Clippy
-        run: cargo clippy --locked --target wasm32-unknown-unknown -- -D warnings
+      - name: Validate locked dependency metadata
+        run: cargo metadata --locked --no-deps --format-version 1 > /dev/null
+      - name: Run all host tests
+        run: cargo test --locked --all-targets
+      - name: Run host Clippy
+        run: cargo clippy --locked --release --all-targets -- -D warnings
+      - name: Run WebAssembly Clippy
+        run: cargo clippy --locked --release --target wasm32-unknown-unknown -- -D warnings
       - name: Build WebAssembly
         run: cargo build --locked --release --target wasm32-unknown-unknown

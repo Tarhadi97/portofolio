@@ -1,16 +1,20 @@
 name: Deploy Rust Wasm
+
 on:
   push:
     branches: [main]
+
 permissions:
   contents: read
 
 concurrency:
   group: github-pages-deploy
   cancel-in-progress: false
+
 jobs:
   deploy:
     runs-on: ubuntu-latest
+    timeout-minutes: 15
     permissions:
       contents: read
       pages: write
@@ -40,14 +44,20 @@ jobs:
           mkdir -p dist
           cp index.html dist/
           cp -R styles scripts dist/
-          wasm_file="$(find target/wasm32-unknown-unknown/release -maxdepth 1 -type f -name '*.wasm' -print -quit)"
-          test -n "$wasm_file"
-          cp "$wasm_file" dist/tarhadi_core.wasm
+          mapfile -t wasm_files < <(find target/wasm32-unknown-unknown/release -maxdepth 1 -type f -name '*.wasm' -print)
+          if [ "${#wasm_files[@]}" -ne 1 ]; then
+            echo "Expected exactly one top-level WASM artifact, found ${#wasm_files[@]}."
+            printf '%s\n' "${wasm_files[@]}"
+            exit 1
+          fi
+          cp "${wasm_files[0]}" dist/tarhadi_core.wasm
           touch dist/.nojekyll
           test -s dist/index.html
           test -s dist/styles/main.css
           test -s dist/scripts/main.js
           test -s dist/tarhadi_core.wasm
+          wasm_magic="$(od -An -tx1 -N4 dist/tarhadi_core.wasm | tr -d ' \n')"
+          test "$wasm_magic" = "0061736d"
       - uses: actions/configure-pages@45bfe0192ca1faeb007ade9deae92b16b8254a0d # v6.0.0
       - uses: actions/upload-pages-artifact@184611a949513b20f61dfa428290541c8711cfdf # v5.0.1
         with:
@@ -59,6 +69,7 @@ jobs:
     name: Verify published GitHub Pages site
     needs: deploy
     runs-on: ubuntu-latest
+    timeout-minutes: 5
     permissions:
       contents: read
     steps:
@@ -84,10 +95,16 @@ jobs:
 
           fetch_with_retry "$SITE_URL/" /tmp/index.html
           grep -Fq '<title>Tarhadi | Process Operator' /tmp/index.html
+          grep -Eiq '<html[^>]+lang="(id|en|zh-CN)"' /tmp/index.html
 
           for asset in styles/main.css scripts/main.js tarhadi_core.wasm; do
             fetch_with_retry "$SITE_URL/$asset" "/tmp/$(basename "$asset")"
             test -s "/tmp/$(basename "$asset")"
           done
 
-          echo "Published HTML, CSS, JavaScript, and WebAssembly assets are reachable."
+          grep -Fq '.reveal' /tmp/main.css
+          grep -Fq 'IntersectionObserver' /tmp/main.js
+          wasm_magic="$(od -An -tx1 -N4 /tmp/tarhadi_core.wasm | tr -d ' \n')"
+          test "$wasm_magic" = "0061736d"
+
+          echo "Published HTML, CSS, JavaScript, and WebAssembly assets passed live checks."

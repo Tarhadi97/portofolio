@@ -9,9 +9,14 @@ on:
 permissions:
   contents: read
 
+concurrency:
+  group: browser-smoke-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
 jobs:
   browser-smoke:
     name: Browser smoke (${{ matrix.browser }})
+    timeout-minutes: 20
     strategy:
       fail-fast: false
       matrix:
@@ -20,21 +25,23 @@ jobs:
     steps:
       - name: Download source archive
         run: |
-          curl --fail --location "https://codeload.github.com/${{ github.repository }}/tar.gz/${{ github.sha }}" -o source.tar.gz
+          set -euo pipefail
+          curl --fail --location --silent --show-error "https://codeload.github.com/${{ github.repository }}/tar.gz/${{ github.sha }}" -o source.tar.gz
           mkdir source
           tar -xzf source.tar.gz --strip-components=1 -C source
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: 22
-      - name: Install Playwright
+      - name: Install pinned browser-test tools
         working-directory: source
-        run: npm install --no-save --package-lock=false playwright@1.66.1 axe-core@4.14.1
+        run: npm install --ignore-scripts --no-save --package-lock=false playwright@1.66.1 axe-core@4.14.1
       - name: Install browser
         working-directory: source
-        run: npx playwright install --with-deps ${{ matrix.browser }}
+        run: npx --no-install playwright install --with-deps ${{ matrix.browser }}
       - name: Stage site under GitHub Pages project path
         working-directory: source
         run: |
+          set -euo pipefail
           mkdir -p portofolio
           cp index.html portofolio/
           cp -R styles scripts portofolio/
@@ -43,6 +50,7 @@ jobs:
       - name: Start local portfolio server
         working-directory: source
         run: |
+          set -euo pipefail
           python3 -m http.server 4173 --bind 127.0.0.1 > /tmp/portfolio-http.log 2>&1 &
           for attempt in $(seq 1 20); do
             if curl --fail --silent http://127.0.0.1:4173/ > /dev/null; then exit 0; fi

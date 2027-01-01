@@ -33,9 +33,10 @@ portofolio/
 │   ├── dependabot.yml
 │   └── workflows/
 │       ├── quality.yml        # Pemeriksaan HTML, JavaScript, Rust, dan build WASM
-│       ├── browser-smoke.yml  # Pengujian browser Chromium dan aksesibilitas
+│       ├── browser-smoke.yml  # Smoke test Chromium, Firefox, dan WebKit
 │       └── rust.yml           # Build WASM dan deployment GitHub Pages
 ├── docs/
+│   ├── ENGINEERING-BATCH-2027-01.md
 │   ├── RUST-WASM-BUFFER-API-V2.md
 │   ├── RUST-WASM-SECURITY-AUDIT.md
 │   └── SECURITY-REVIEW-2027-01.md
@@ -51,9 +52,9 @@ portofolio/
 │   └── lib.rs
 ├── ASSET-LICENSES.md
 ├── Cargo.toml
+├── Cargo.lock
 ├── COPYRIGHT.md
-├── index.html
-└── README.md
+└── index.html
 ```
 
 ## API Rust/WebAssembly dan batasan keamanan
@@ -107,11 +108,13 @@ target/wasm32-unknown-unknown/release/
 
 GitHub Actions menjalankan tiga workflow dengan tanggung jawab berbeda:
 
-1. **Portfolio Quality Checks** (`.github/workflows/quality.yml`) — berjalan pada pull request ke `main` dan push ke `main`. Memeriksa struktur HTML, aturan CSP, sintaks JavaScript inline, format Rust, unit test, Clippy, dan build WebAssembly.
+1. **Portfolio Quality Checks** (`.github/workflows/quality.yml`) — berjalan pada pull request ke `main` dan push ke `main`. Memeriksa struktur HTML, aturan CSP, regression test HTML/CSP, sintaks JavaScript inline, Python validation scripts, metadata Cargo, format Rust, seluruh target unit test, Clippy host/WASM, dan build WebAssembly.
 2. **Browser smoke tests** (`.github/workflows/browser-smoke.yml`) — berjalan pada pull request ke `main` dan push ke `main`. Menjalankan smoke test pada Chromium, Firefox, dan WebKit, termasuk pemeriksaan reveal, clipboard, navigasi, dialog, delapan lebar viewport, serta pemeriksaan aksesibilitas otomatis yang tercakup dalam skrip browser.
-3. **Deploy Rust Wasm** (`.github/workflows/rust.yml`) — berjalan ketika ada push ke `main`. Membangun artefak WebAssembly, menyiapkan file website, lalu menerbitkan hasilnya ke GitHub Pages.
+3. **Deploy Rust Wasm** (`.github/workflows/rust.yml`) — berjalan ketika ada push ke `main`. Memastikan hanya satu artefak WASM yang dipaketkan, memvalidasi magic header WASM, menerbitkan hasil ke GitHub Pages, lalu memeriksa HTML, CSS, JavaScript, dan WASM pada website live.
 
 Status workflow terbaru dapat diperiksa pada tab **Actions** di repositori. Status workflow yang berhasil merupakan bukti bahwa pemeriksaan otomatis yang didefinisikan telah lulus, bukan jaminan bahwa semua kemungkinan bug atau masalah keamanan telah ditemukan.
+
+Rangkuman perubahan batch dan batasan validasi dicatat dalam [Engineering Batch 2027-01](docs/ENGINEERING-BATCH-2027-01.md).
 
 ## Hak cipta dan penggunaan
 
