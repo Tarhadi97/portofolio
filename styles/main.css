@@ -471,3 +471,88 @@ html, body {
 .noscript-fallback h1{font-size:clamp(32px,8vw,48px);margin:0 0 12px}
 .noscript-fallback p{max-width:70ch;color:var(--muted)}
 .noscript-fallback a{font-weight:700}
+
+
+/* ==========================================================================
+   ADAPTIVE MODERN COLOR SYSTEM — 2027
+   Follows the operating-system light/dark preference without JavaScript.
+   ========================================================================== */
+:root {
+  color-scheme: dark;
+  --bg: #0b1724;
+  --bg2: #102235;
+  --card: #142a3d;
+  --line: #29465a;
+  --text: #edf7fb;
+  --muted: #a9bfca;
+  --accent: #2dd4bf;
+  --accent2: #5eead4;
+  --accent-ink: #062522;
+  --ok: #4ade80;
+  --warn: #fb923c;
+  --glow: rgba(45, 212, 191, .16);
+  --shadow: 0 14px 34px rgba(0, 0, 0, .24);
+  --c1: #2dd4bf;
+  --c2: #38bdf8;
+  --c3: #818cf8;
+  --c4: #67e8f9;
+  --glare: rgba(255, 255, 255, .13);
+}
+@media (prefers-color-scheme: light) {
+  :root {
+    color-scheme: light;
+    --bg: #f5f9fc;
+    --bg2: #eaf2f7;
+    --card: #ffffff;
+    --line: #d5e2ea;
+    --text: #142b3b;
+    --muted: #536b7a;
+    --accent: #08796f;
+    --accent2: #14b8a6;
+    --accent-ink: #062522;
+    --ok: #16834a;
+    --warn: #b45309;
+    --glow: rgba(8, 121, 111, .12);
+    --shadow: 0 12px 30px rgba(23, 54, 75, .09);
+    --c1: #08796f;
+    --c2: #0284c7;
+    --c3: #6366f1;
+    --c4: #0891b2;
+    --glare: rgba(255, 255, 255, .58);
+  }
+}
+
+/* Harmonize the existing decorative layers with the teal/blue palette. */
+header.hero::before {
+  background:
+    radial-gradient(560px 300px at 15% 20%, color-mix(in srgb, var(--accent) 22%, transparent), transparent 70%),
+    radial-gradient(460px 260px at 90% 10%, color-mix(in srgb, var(--c3) 15%, transparent), transparent 70%),
+    radial-gradient(520px 260px at 80% 75%, color-mix(in srgb, var(--c1) 13%, transparent), transparent 70%);
+}
+h1 em {
+  background: linear-gradient(100deg, var(--accent2), var(--c2) 58%, var(--c3));
+  -webkit-background-clip: text;
+  background-clip: text;
+}
+section::before {
+  background: linear-gradient(90deg, transparent, var(--c1), var(--accent), var(--c2), transparent);
+}
+.btn.primary {
+  background: linear-gradient(135deg, var(--accent2), var(--accent));
+  color: var(--accent-ink);
+}
+.mono {
+  background: linear-gradient(var(--card), var(--card)) padding-box,
+    conic-gradient(var(--accent), var(--c2), var(--c3), var(--accent)) border-box;
+}
+.vision {
+  border-color: color-mix(in srgb, var(--accent) 42%, var(--line));
+  background: linear-gradient(135deg,
+    color-mix(in srgb, var(--accent) 12%, var(--card)), var(--card));
+}
+.vision::before { color: var(--accent); }
+.links a:hover { color: var(--accent); }
+:focus-visible { outline-color: var(--accent); }
+@media (prefers-reduced-motion: reduce) {
+  .mono, .fab, .ccard .cbadge { animation: none !important; }
+}
