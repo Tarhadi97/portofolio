@@ -14,8 +14,9 @@ VALID_HTML = """<!doctype html>
 <head>
 <title>Portfolio test</title>
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="A test portfolio">
 <meta http-equiv="Content-Security-Policy" content="%s">
-</head><body><img src="photo.png" alt="Portrait"><a href="#about">About</a><section id="about"></section></body>
+</head><body><h1>Portfolio</h1><img src="photo.png" alt="Portrait"><a href="#about">About</a><section id="about"></section></body>
 </html>""" % SAFE_POLICY
 
 
@@ -119,6 +120,22 @@ class PortfolioHtmlTests(unittest.TestCase):
 
     def test_rejects_missing_doctype(self):
         self.assertTrue(validate_html(VALID_HTML.replace("<!doctype html>", ""))["HTML5 doctype"])
+
+    def test_rejects_missing_meta_description(self):
+        html = VALID_HTML.replace('<meta name="description" content="A test portfolio">', "")
+        self.assertTrue(validate_html(html)["meta description"])
+
+    def test_rejects_empty_meta_description(self):
+        html = VALID_HTML.replace('content="A test portfolio"', 'content=" "')
+        self.assertTrue(validate_html(html)["meta description"])
+
+    def test_rejects_missing_primary_heading(self):
+        html = VALID_HTML.replace("<h1>Portfolio</h1>", "")
+        self.assertTrue(validate_html(html)["primary heading"])
+
+    def test_rejects_empty_primary_heading(self):
+        html = VALID_HTML.replace("<h1>Portfolio</h1>", "<h1> </h1>")
+        self.assertTrue(validate_html(html)["primary heading"])
 
 
 if __name__ == "__main__":
