@@ -24,6 +24,7 @@ Return values:
 | `-1` | `checksum_out` is null |
 | `-2` | `len` exceeds the declared `capacity` |
 | `-3` | `buffer` is null while `len` is non-zero |
+| `-4` | `len` exceeds Rust's maximum supported slice length (`isize::MAX`) |
 
 The caller must still provide valid writable memory, ensure the actual
 allocation contains at least `len` bytes, provide a properly aligned writable
