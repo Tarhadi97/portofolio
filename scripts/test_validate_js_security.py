@@ -35,7 +35,7 @@ class JavaScriptSecurityGuardTests(unittest.TestCase):
         // eval(payload); target.innerHTML = value;
         /* document.write(value); new Function("x"); */
         const note = "target.innerHTML = harmless text";
-        const template = `eval(not_code)`;
+        const template = 'eval(not_code)';
         '''
         self.assertEqual(validate_source(source), [])
 
