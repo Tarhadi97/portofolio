@@ -30,12 +30,15 @@ Website menyediakan pilihan bahasa Indonesia, English, dan 中文. Halaman utama
 ```text
 portofolio/
 ├── .github/
+│   ├── dependabot.yml
 │   └── workflows/
 │       ├── quality.yml        # Pemeriksaan HTML, JavaScript, Rust, dan build WASM
 │       ├── browser-smoke.yml  # Pengujian browser Chromium dan aksesibilitas
 │       └── rust.yml           # Build WASM dan deployment GitHub Pages
 ├── docs/
-│   └── RUST-WASM-BUFFER-API-V2.md
+│   ├── RUST-WASM-BUFFER-API-V2.md
+│   ├── RUST-WASM-SECURITY-AUDIT.md
+│   └── SECURITY-REVIEW-2027-01.md
 ├── scripts/
 │   ├── main.js
 │   ├── validate_html.py
@@ -46,10 +49,11 @@ portofolio/
 │   └── main.css
 ├── src/
 │   └── lib.rs
+├── ASSET-LICENSES.md
 ├── Cargo.toml
+├── COPYRIGHT.md
 ├── index.html
-├── README.md
-└── COPYRIGHT.md
+└── README.md
 ```
 
 ## API Rust/WebAssembly dan batasan keamanan
