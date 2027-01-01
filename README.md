@@ -72,6 +72,8 @@ Keberhasilan deployment bergantung pada konfigurasi GitHub Pages, izin workflow,
 
 ## Hak cipta dan penggunaan
 
+Lihat [COPYRIGHT.md](COPYRIGHT.md) untuk pemberitahuan hak cipta dan [ASSET-LICENSES.md](ASSET-LICENSES.md) untuk inventaris aset serta lisensi pihak ketiga.
+
 Repository portofolio ini menggunakan pendekatan **All Rights Reserved** untuk kode sumber, tulisan, dan elemen desain orisinal yang dibuat khusus untuk portofolio, kecuali jika suatu file menyatakan lain. Tidak ada izin umum untuk menyalin, memodifikasi, mendistribusikan, atau menggunakan materi orisinal tersebut tanpa izin tertulis dari pemegang hak yang bersangkutan, kecuali jika hukum yang berlaku menentukan lain.
 
 Pemberitahuan lengkap tersedia di [`COPYRIGHT.md`](COPYRIGHT.md). Materi pihak ketiga—termasuk library, font, ikon, gambar, dan merek—tetap tunduk pada hak dan lisensi masing-masing pemiliknya. Status hak cipta repository ini tidak mengubah lisensi proyek lain yang ditautkan, termasuk AEGIS Zero.
