@@ -84,11 +84,34 @@ const { chromium } = require('playwright');
       throw new Error('Horizontal overflow at desktop viewport: ' + JSON.stringify(desktopWidth));
     }
 
+
+    // Run axe-core against the rendered page; fail on serious/critical WCAG violations.
+    await page.addScriptTag({ path: require.resolve('axe-core/axe.min.js') });
+    const accessibility = await page.evaluate(async () => {
+      const result = await axe.run(document, {
+        runOnly: { type: 'tag', values: ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa'] }
+      });
+      return result.violations.map(v => ({
+        id: v.id,
+        impact: v.impact,
+        description: v.description,
+        help: v.help,
+        nodes: v.nodes.map(n => ({ target: n.target, summary: n.failureSummary }))
+      }));
+    });
+    const blockingAccessibility = accessibility.filter(v => v.impact === 'critical' || v.impact === 'serious');
+    if (blockingAccessibility.length) {
+      throw new Error('Serious/critical accessibility violations: ' + JSON.stringify(blockingAccessibility));
+    }
+    if (accessibility.length) {
+      console.warn('Non-blocking accessibility findings: ' + JSON.stringify(accessibility));
+    }
+
     if (pageErrors.length) {
       throw new Error('Browser JavaScript errors: ' + pageErrors.join(' | '));
     }
 
-    console.log('PASS: HTTP/title, language switching, mobile navigation, contact dialogs, responsive overflow, and browser runtime');
+    console.log('PASS: HTTP/title, language switching, mobile navigation, contact dialogs, responsive overflow, WCAG axe scan, and browser runtime');
   } finally {
     await browser.close();
   }
