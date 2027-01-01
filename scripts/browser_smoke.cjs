@@ -52,6 +52,21 @@ const { chromium } = require('playwright');
     await emailCard.click();
     const emailDialog = page.locator('#emailbox');
     if (await emailDialog.isHidden()) throw new Error('Email dialog did not open');
+    // Dialog focus must remain inside the modal in both tab directions.
+    const dialogFocusables = emailDialog.locator('button:not([hidden]), a[href], input, [tabindex]:not([tabindex="-1"])');
+    const focusableCount = await dialogFocusables.count();
+    if (focusableCount < 2) throw new Error('Email dialog has too few keyboard-focusable controls');
+    if (await emailDialog.getAttribute('role') !== 'dialog' || await emailDialog.getAttribute('aria-modal') !== 'true') {
+      throw new Error('Email dialog is missing modal dialog semantics');
+    }
+    await page.keyboard.press('Shift+Tab');
+    if (!(await dialogFocusables.nth(focusableCount - 1).evaluate(el => el === document.activeElement))) {
+      throw new Error('Shift+Tab did not wrap focus to the last dialog control');
+    }
+    await page.keyboard.press('Tab');
+    if (!(await dialogFocusables.first().evaluate(el => el === document.activeElement))) {
+      throw new Error('Tab did not wrap focus to the first dialog control');
+    }
     await page.keyboard.press('Escape');
     if (!(await emailDialog.isHidden())) throw new Error('Email dialog did not close with Escape');
     if (!(await emailCard.evaluate(el => el === document.activeElement))) {
