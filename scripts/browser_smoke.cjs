@@ -115,6 +115,7 @@ const { chromium } = require('playwright');
     if (!(await page.locator('#emCopy').innerText()).includes('Tersalin')) {
       throw new Error('Clipboard fallback did not report successful copy to the user');
     }
+    await dialogFocusables.first().focus();
     await page.keyboard.press('Shift+Tab');
     if (!(await dialogFocusables.nth(focusableCount - 1).evaluate(el => el === document.activeElement))) {
       throw new Error('Shift+Tab did not wrap focus to the last dialog control');
@@ -139,7 +140,7 @@ const { chromium } = require('playwright');
       naturalWidth: img.naturalWidth,
       naturalHeight: img.naturalHeight
     }));
-    if (!qrState.complete || qrState.naturalWidth !== 240 || qrState.naturalHeight !== 240 || !qrState.alt) {
+    if (!qrState.complete || qrState.naturalWidth !== 480 || qrState.naturalHeight !== 480 || !qrState.alt) {
       throw new Error('WeChat QR image did not load and decode correctly: ' + JSON.stringify(qrState));
     }
     if (await wechatDialog.getAttribute('role') !== 'dialog' || await wechatDialog.getAttribute('aria-modal') !== 'true') {
