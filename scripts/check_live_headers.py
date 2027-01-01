@@ -26,7 +26,7 @@ def _meta_content(html: str, name: str) -> str:
     """Return the content attribute for a matching CSP/referrer meta element."""
     for tag in re.findall(r"<meta\b[^>]*>", html, flags=re.IGNORECASE):
         if not re.search(
-            r"\bhttp-equiv\s*=\s*(['\"])"
+            r"\b(?:http-equiv|name)\s*=\s*(['\"])"
             + re.escape(name)
             + r"\1",
             tag,
