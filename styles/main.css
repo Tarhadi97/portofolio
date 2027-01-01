@@ -458,3 +458,9 @@
 
 
 .reveal{opacity:1!important;translate:none!important;scale:1!important;rotate:none!important}
+
+/* Fallback content for browsers with JavaScript disabled. */
+.noscript-fallback{position:relative;z-index:2;padding:28px 0;background:var(--bg2);border-bottom:1px solid var(--line)}
+.noscript-fallback h1{font-size:clamp(32px,8vw,48px);margin:0 0 12px}
+.noscript-fallback p{max-width:70ch;color:var(--muted)}
+.noscript-fallback a{font-weight:700}
