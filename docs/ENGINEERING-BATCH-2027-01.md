@@ -52,3 +52,17 @@ The pull request must pass:
 ## Review policy
 
 This batch is submitted as a pull request. It must not be merged automatically. Merge authorization remains with the repository owner.
+
+
+## Reliability batch — January 2027 (follow-up)
+
+This follow-up batch adds independent checks for local asset integrity and a no-JavaScript fallback.
+
+- `scripts/validate_assets.py` resolves local HTML references and local CSS `url(...)` references against the repository root.
+- External URLs, data URLs, and fragment-only links are intentionally excluded.
+- URL decoding and resolved-path containment checks prevent encoded or relative path traversal from being treated as valid repository assets.
+- `scripts/test_validate_assets.py` covers valid assets, missing HTML assets, missing CSS assets, path traversal, and ignored external/inline destinations.
+- The quality workflow runs the asset validator as a required static gate.
+- The browser smoke suite opens a separate JavaScript-disabled context and checks that the no-script professional summary remains visible.
+
+The browser workflow still installs exact pinned Playwright and axe-core versions directly because a generated npm lockfile could not be reliably produced in this environment. No hand-written lockfile is introduced; deterministic npm lockfile adoption remains open.
