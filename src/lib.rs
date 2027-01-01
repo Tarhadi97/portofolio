@@ -224,8 +224,7 @@ mod tests {
     #[test]
     fn v2_rejects_null_nonempty_buffer() {
         let mut checksum = 77;
-        let status =
-            unsafe { sanitize_buffer_v2(core::ptr::null_mut(), 1, 1, 0, &mut checksum) };
+        let status = unsafe { sanitize_buffer_v2(core::ptr::null_mut(), 1, 1, 0, &mut checksum) };
 
         assert_eq!(status, STATUS_NULL_BUFFER);
         assert_eq!(checksum, 77);
@@ -234,8 +233,7 @@ mod tests {
     #[test]
     fn v2_allows_empty_null_buffer() {
         let mut checksum = 0;
-        let status =
-            unsafe { sanitize_buffer_v2(core::ptr::null_mut(), 0, 0, 5, &mut checksum) };
+        let status = unsafe { sanitize_buffer_v2(core::ptr::null_mut(), 0, 0, 5, &mut checksum) };
 
         assert_eq!(status, STATUS_OK);
         assert_eq!(checksum, 0xcbf29ce484222320);
