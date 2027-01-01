@@ -27,6 +27,8 @@ jobs:
           curl --fail --location --silent --show-error "$archive_url" | tar --extract --gzip --strip-components=1 --directory "$GITHUB_WORKSPACE"
       - name: Validate portfolio structure
         run: python3 scripts/validate_html.py index.html
+      - name: Test CSP validator
+        run: python3 -m unittest scripts.test_validate_html
       - name: Validate inline JavaScript syntax
         run: python3 scripts/validate_inline_js.py index.html
 
