@@ -4,10 +4,14 @@ const { chromium } = require('playwright');
   const browser = await chromium.launch({ headless: true });
   const page = await browser.newPage({ viewport: { width: 390, height: 844 } });
   const pageErrors = [];
+  const failedRequests = [];
+  const badResponses = [];
   page.on('pageerror', error => pageErrors.push(error.message));
+  page.on('requestfailed', request => failedRequests.push(request.url() + ' (' + request.failure()?.errorText + ')'));
+  page.on('response', response => { if (response.status() >= 400) badResponses.push(response.status() + ' ' + response.url()); });
 
   try {
-    const response = await page.goto('http://127.0.0.1:4173/', {
+    const response = await page.goto('http://127.0.0.1:4173/portofolio/', {
       waitUntil: 'networkidle',
       timeout: 30000
     });
@@ -17,6 +21,28 @@ const { chromium } = require('playwright');
 
     if (!(await page.title()).includes('Tarhadi')) {
       throw new Error('Unexpected document title');
+    }
+
+    // Simulate the real GitHub Pages project subpath and verify external assets execute/load.
+    const assetState = await page.evaluate(() => {
+      const css = document.querySelector('link[rel="stylesheet"][href="styles/main.css"]');
+      const js = Array.from(document.scripts).find(script => script.getAttribute('src') === 'scripts/main.js');
+      let cssRuleCount = 0;
+      try { cssRuleCount = css && css.sheet ? css.sheet.cssRules.length : 0; } catch (error) {}
+      return {
+        cssHref: css && css.href,
+        cssLoaded: !!(css && css.sheet && cssRuleCount > 0),
+        cssRuleCount,
+        bodyBackground: getComputedStyle(document.body).backgroundColor,
+        jsSrc: js && js.src,
+        translatedHero: document.querySelector('[data-i18n="hero_greet"]')?.textContent.trim() || ''
+      };
+    });
+    if (!assetState.cssLoaded || assetState.bodyBackground === 'rgba(0, 0, 0, 0)') {
+      throw new Error('External CSS did not load under /portofolio/: ' + JSON.stringify(assetState));
+    }
+    if (!assetState.jsSrc || !assetState.translatedHero) {
+      throw new Error('External JavaScript did not initialize page content under /portofolio/: ' + JSON.stringify(assetState));
     }
 
     await page.locator('[data-lang="en"]').click();
@@ -149,8 +175,11 @@ const { chromium } = require('playwright');
     if (pageErrors.length) {
       throw new Error('Browser JavaScript errors: ' + pageErrors.join(' | '));
     }
+    if (failedRequests.length || badResponses.length) {
+      throw new Error('Failed asset requests: ' + JSON.stringify({ failedRequests, badResponses }));
+    }
 
-    console.log('PASS: HTTP/title, language switching, mobile navigation, contact dialogs, responsive overflow, WCAG axe scan, and browser runtime');
+    console.log('PASS: GitHub Pages subpath asset loading, CSS rendering, JavaScript initialization, HTTP/title, language switching, mobile navigation, contact dialogs, responsive overflow, WCAG axe scan, and browser runtime');
   } finally {
     await browser.close();
   }
