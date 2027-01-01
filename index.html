@@ -1022,14 +1022,38 @@
 
   function copyText(t, btn){
     var key = btn.getAttribute('data-i18n');
-    function done(){ btn.textContent = tr('em_copied'); setTimeout(function(){ btn.textContent = tr(key); }, 1600); }
-    function fallback(){
-      var ta = document.createElement('textarea'); ta.value = t; ta.style.position = 'fixed'; ta.style.opacity = '0';
-      document.body.appendChild(ta); ta.select();
-      try { document.execCommand('copy'); done(); } catch (e) {}
-      document.body.removeChild(ta);
+    var originalText = tr(key);
+    function showResult(success){
+      btn.textContent = success ? tr('em_copied') : 'Copy failed';
+      btn.setAttribute('aria-live', 'polite');
+      window.setTimeout(function(){ btn.textContent = originalText; }, 1800);
     }
-    if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(t).then(done, fallback); else fallback();
+    function fallback(){
+      var ta = document.createElement('textarea');
+      var copied = false;
+      ta.value = String(t);
+      ta.setAttribute('readonly', '');
+      ta.style.position = 'fixed';
+      ta.style.left = '-9999px';
+      ta.style.opacity = '0';
+      document.body.appendChild(ta);
+      try {
+        ta.focus();
+        ta.select();
+        ta.setSelectionRange(0, ta.value.length);
+        copied = document.execCommand('copy') === true;
+      } catch (e) {
+        copied = false;
+      } finally {
+        document.body.removeChild(ta);
+      }
+      showResult(copied);
+    }
+    if (navigator.clipboard && typeof navigator.clipboard.writeText === 'function') {
+      navigator.clipboard.writeText(String(t)).then(function(){ showResult(true); }, fallback);
+    } else {
+      fallback();
+    }
   }
 
   function fillEmail(){
@@ -1078,8 +1102,25 @@
         '▶':'<svg viewBox="0 0 24 24"><rect x="3" y="6" width="18" height="12" rx="4"/><path d="M10 9.500v5l4.500-2.500z" class="f"/></svg>'
       };
       var cp = (typeof ICON_PATHS === 'object' && ICON_PATHS[BR[it.i]]) || '';
-      if (/^[MmLlHhVvCcSsQqTtAaZz0-9 .,\-]+$/.test(cp) && cp) { badge.innerHTML = '<svg viewBox="0 0 24 24"><path class="f" d="' + cp + '"/></svg>'; }
-      else if (ICO[it.i]) { badge.innerHTML = ICO[it.i]; } else { badge.textContent = it.i; }
+      if (/^[MmLlHhVvCcSsQqTtAaZz0-9 .,\\-]+$/.test(cp) && cp) {
+        var customSvg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+        customSvg.setAttribute('viewBox', '0 0 24 24');
+        var customPath = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+        customPath.setAttribute('class', 'f');
+        customPath.setAttribute('d', cp);
+        customSvg.appendChild(customPath);
+        badge.appendChild(customSvg);
+      } else if (ICO[it.i]) {
+        var parsedIcon = new DOMParser().parseFromString(ICO[it.i], 'image/svg+xml');
+        var svgIcon = parsedIcon.documentElement;
+        if (svgIcon && svgIcon.localName === 'svg' && !parsedIcon.querySelector('parsererror')) {
+          badge.appendChild(document.importNode(svgIcon, true));
+        } else {
+          badge.textContent = it.i;
+        }
+      } else {
+        badge.textContent = it.i;
+      }
       badge.setAttribute('aria-hidden', 'true');
       var wrap = document.createElement('span'); wrap.className = 'ctext';
       var lb = document.createElement('b');
