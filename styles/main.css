@@ -460,6 +460,12 @@
 
 .reveal{opacity:1!important;translate:none!important;scale:1!important;rotate:none!important}
 
+/* Prevent decorative 3D transforms and fixed UI from widening the mobile page. */
+html, body {
+  max-width: 100%;
+  overflow-x: clip;
+}
+
 /* Fallback content for browsers with JavaScript disabled. */
 .noscript-fallback{position:relative;z-index:2;padding:28px 0;background:var(--bg2);border-bottom:1px solid var(--line)}
 .noscript-fallback h1{font-size:clamp(32px,8vw,48px);margin:0 0 12px}

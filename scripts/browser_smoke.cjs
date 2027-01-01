@@ -72,6 +72,30 @@ const { chromium } = require('playwright');
       throw new Error('Indonesian language switch did not restore document language');
     }
 
+    // The selected language should survive a full page reload.
+    if (await page.evaluate(() => localStorage.getItem('lang')) !== 'id') {
+      throw new Error('Selected language was not saved to localStorage');
+    }
+    await page.reload({ waitUntil: 'networkidle' });
+    if (await page.locator('html').getAttribute('lang') !== 'id') {
+      throw new Error('Selected language was not restored after page reload');
+    }
+
+    // Reduced-motion preference should disable the animated role typewriter.
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    await page.reload({ waitUntil: 'networkidle' });
+    const reducedMotionRole = page.locator('#role');
+    const roleAtLoad = (await reducedMotionRole.textContent())?.trim() || '';
+    if (!roleAtLoad) {
+      throw new Error('Reduced-motion mode did not render a role label');
+    }
+    await page.waitForTimeout(400);
+    const roleAfterWait = (await reducedMotionRole.textContent())?.trim() || '';
+    if (roleAfterWait !== roleAtLoad) {
+      throw new Error('Role typewriter continued animating with reduced motion enabled');
+    }
+    await page.emulateMedia({ reducedMotion: 'no-preference' });
+
 
     // Print action must call the browser print API.
     await page.locator('#printBtn').click();
