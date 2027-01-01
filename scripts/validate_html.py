@@ -105,7 +105,7 @@ def main():
         else:
             print(f"PASS: {label}")
 
-    if not re.search(r"<!doctype\\s+html\\s*>", source, re.IGNORECASE):
+    if not re.search(r"<!doctype\s+html\s*>", source, re.IGNORECASE):
         failed = True
         print("FAIL: missing HTML5 doctype")
     else:
