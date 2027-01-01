@@ -507,14 +507,14 @@ html, body {
     --line: #d5e2ea;
     --text: #142b3b;
     --muted: #536b7a;
-    --accent: #0f9f91;
+    --accent: #08796f;
     --accent2: #14b8a6;
-    --accent-ink: #f5fffd;
+    --accent-ink: #062522;
     --ok: #16834a;
     --warn: #b45309;
-    --glow: rgba(15, 159, 145, .12);
+    --glow: rgba(8, 121, 111, .12);
     --shadow: 0 12px 30px rgba(23, 54, 75, .09);
-    --c1: #0f9f91;
+    --c1: #08796f;
     --c2: #0284c7;
     --c3: #6366f1;
     --c4: #0891b2;
