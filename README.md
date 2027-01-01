@@ -36,7 +36,8 @@ portofolio/
 │   └── lib.rs         # Library Rust
 ├── Cargo.toml         # Metadata dan konfigurasi paket Rust
 ├── index.html         # Website portofolio (HTML, CSS, JavaScript)
-└── README.md          # Dokumentasi repositori
+├── README.md          # Dokumentasi repositori
+└── COPYRIGHT.md      # Pemberitahuan hak cipta dan penggunaan
 ```
 
 ## Build modul Rust/WebAssembly secara lokal
@@ -69,6 +70,8 @@ Workflow GitHub Actions berada di `.github/workflows/rust.yml`. Workflow tersebu
 
 Keberhasilan deployment bergantung pada konfigurasi GitHub Pages, izin workflow, dan status eksekusi GitHub Actions. Periksa tab **Actions** pada repositori untuk status build/deploy terbaru.
 
-## Lisensi
+## Hak cipta dan penggunaan
 
-Belum ada lisensi yang dinyatakan dalam dokumentasi ini. Penggunaan ulang kode atau konten harus mengikuti lisensi yang nantinya ditambahkan ke repositori.
+Repository portofolio ini menggunakan pendekatan **All Rights Reserved** untuk kode sumber, tulisan, dan elemen desain orisinal yang dibuat khusus untuk portofolio, kecuali jika suatu file menyatakan lain. Tidak ada izin umum untuk menyalin, memodifikasi, mendistribusikan, atau menggunakan materi orisinal tersebut tanpa izin tertulis dari pemegang hak yang bersangkutan, kecuali jika hukum yang berlaku menentukan lain.
+
+Pemberitahuan lengkap tersedia di [`COPYRIGHT.md`](COPYRIGHT.md). Materi pihak ketiga—termasuk library, font, ikon, gambar, dan merek—tetap tunduk pada hak dan lisensi masing-masing pemiliknya. Status hak cipta repository ini tidak mengubah lisensi proyek lain yang ditautkan, termasuk AEGIS Zero.
