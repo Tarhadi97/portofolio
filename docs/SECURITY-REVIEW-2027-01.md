@@ -1,14 +1,15 @@
 # Portfolio Security Review
 
 **Review date:** 2027-01-02  
-**Reviewed revision:** `8b1f32f3b718dffde571d72ce0d519a9a7568bb6ad59b3c2089782f3157fd07b`  
+**Reviewed baseline revision:** `8b1f32f3b718dffde571d72ce0d519a9a7568bb6ad59b3c2089782f3157fd07b`  
+**Follow-up review:** main after PR #58, 2027-01-02  
 **Scope:** source and CI review of the portfolio repository. This is not a penetration test, hosting-header audit, or security certification.
 
 ## Executive summary
 
 The portfolio uses same-origin application JavaScript and CSS. Its documented Content Security Policy blocks inline executable scripts, while allowing inline styles for compatibility with runtime style changes. CI now includes HTML/CSP validation, asset checks, a targeted JavaScript dangerous-sink guard, reproducible browser-test dependencies, and browser smoke tests on Chromium, Firefox, and WebKit.
 
-The latest main-branch Quality, Browser, and Deploy workflows passed after PR #56. Those results demonstrate that the configured checks completed; they do not establish that the site is vulnerability-free.
+The baseline workflows after PR #56 passed. PR #58 subsequently added a read-only live HTTP response audit to Quality and post-deployment verification. The post-merge Quality and Deploy workflows passed; the post-merge Browser workflow also passed on Chromium, Firefox, and WebKit. These results demonstrate that configured checks completed; they do not establish that the site is vulnerability-free.
 
 ## Findings and controls
 
@@ -27,7 +28,7 @@ default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src
 
 Runtime code writes style properties for modal scroll locking, temporary clipboard fallback positioning, and visual effects. Removing `'unsafe-inline'` from `style-src` without redesigning those behaviors may break functionality.
 
-**Remaining work:** inspect actual deployed response headers and hosting configuration. A meta CSP review alone does not verify all browser-enforced headers or edge configuration.
+**Live response-header follow-up (PR #58):** the live audit observed HTTPS, HTTP 200, `text/html`, and `Strict-Transport-Security: max-age=31556952`. CSP and `strict-origin-when-cross-origin` referrer policy were present as HTML meta directives, not response headers. `X-Content-Type-Options`, `X-Frame-Options`/CSP `frame-ancestors`, and `Permissions-Policy` response headers were absent. A meta CSP does not replace response-header controls. GitHub Pages does not provide repository-level arbitrary response-header configuration; adding these controls requires hosting or an edge layer with configurable headers. No hosting migration or DNS change has been made.
 
 ### 2. Third-party dependencies and reproducibility
 
@@ -77,18 +78,24 @@ Browser smoke tests run on Chromium, Firefox, and WebKit. They cover selected pa
 
 ## Validation evidence
 
-Post-merge main-branch workflows for revision `8b1f32f3b718dffde571d72ce0d519a9a7568bb6ad59b3c2089782f3157fd07b`:
+Post-merge main-branch workflows after PR #56 (baseline revision `8b1f32f3...`):
 
 - Quality: [run 53160507504](https://github.com/Tarhadi97/portofolio/actions/runs/53160507504) — success.
 - Browser: [run 53160507532](https://github.com/Tarhadi97/portofolio/actions/runs/53160507532) — success.
 - Deployment: [run 53160507488](https://github.com/Tarhadi97/portofolio/actions/runs/53160507488) — success.
 
+Post-merge workflows after PR #58:
+
+- Quality: [run 53164416639](https://github.com/Tarhadi97/portofolio/actions/runs/53164416639) — success.
+- Browser: [run 53164416624](https://github.com/Tarhadi97/portofolio/actions/runs/53164416624) — success on Chromium, Firefox, and WebKit.
+- Deployment and published-site verification: [run 53164416611](https://github.com/Tarhadi97/portofolio/actions/runs/53164416611) — success.
+
 These checks are limited to their configured assertions. No live penetration test, independent cryptographic review, hosting-header audit, or exhaustive manual accessibility review is claimed.
 
 ## Priority follow-up
 
-1. Inspect deployed HTTP response headers and verify the effective CSP and other security headers.
-2. Confirm the QR image's provenance and licensing.
+1. Decide whether the site should remain on GitHub Pages or move behind a host/CDN that can set response security headers; no migration should occur without owner approval.
+2. Confirm the WeChat QR image's source and publication rights. The current embedded PNG is a 480×480 data URI with alt text `WeChat QR code, ID Tarhadi97`; repository history and inventory do not establish who generated it or its license.
 3. Keep the Rust legacy shared-buffer limitations visible; avoid describing the utility as encryption or secure storage.
 4. Continue reviewing external URLs and visitor-facing data flows when frontend code changes.
 5. Perform manual keyboard and screen-reader checks after significant interface changes.
@@ -96,3 +103,10 @@ These checks are limited to their configured assertions. No live penetration tes
 ## Conclusion
 
 The repository has meaningful automated regression controls, including reproducible browser-test dependencies and multi-engine browser coverage. The current CSP materially restricts script execution, but inline styles remain allowed. The Rust/WASM utility is not cryptographic protection and is not currently integrated into the portfolio page. This review is a source-and-CI assessment only, not a security certification.
+
+
+## Follow-up audit — PR #58 (2027-01-02)
+
+The live HTTP check is a point-in-time, read-only observation. It does not attempt exploitation, test every URL, inspect every CDN edge, or establish a penetration-test result. The audit script's baseline CSP checks are limited to selected directives. The response-header gaps above are findings, not proof that the site is otherwise insecure.
+
+The browser workflow log reported a successful axe-core scan in all three engines. The test fails on serious/critical WCAG 2.1 A/AA findings; lower-impact findings are logged as non-blocking. Therefore, a passing run must not be represented as a complete WCAG conformance assessment or a substitute for assistive-technology testing.
