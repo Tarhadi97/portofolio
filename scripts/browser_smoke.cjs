@@ -125,6 +125,7 @@ const { chromium } = require('playwright');
     if (!(await wechatClose.evaluate(el => el === document.activeElement))) {
       throw new Error('Shift+Tab escaped the WeChat dialog when its optional ID row was hidden');
     }
+    await page.locator('#wcIdRow').evaluate(el => { el.hidden = false; });
 
     const wechatFocusables = wechatDialog.locator('button:not([hidden]), a[href], input, [tabindex]:not([tabindex="-1"])');
     const wechatFocusableCount = await wechatFocusables.count();
