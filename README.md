@@ -40,24 +40,27 @@ portofolio/
 └── COPYRIGHT.md      # Pemberitahuan hak cipta dan penggunaan
 ```
 
-## Batasan modul Rust/WebAssembly
+## API Rust/WebAssembly dan batasan keamanan
 
-Modul Rust saat ini menyediakan buffer global 256 byte, penyaringan karakter,
-checksum bergulir non-kriptografis, dan penimpaan buffer dengan nol. Nama
-`quantum_seal_and_sanitize` adalah nama simbol API yang dipertahankan untuk
-kompatibilitas; implementasinya **bukan enkripsi**, bukan autentikasi, dan
-bukan algoritma post-quantum. Argumen `entropy` hanya menjadi nilai awal
-checksum, bukan sumber entropi yang tervalidasi.
+Library Rust menyediakan dua jalur API:
 
-Buffer bersifat global dan dibagikan. Pemanggil wajib menserialisasi seluruh
-akses dan tidak boleh mengakses indeks di luar 0–255. Fungsi pemrosesan
-membatasi panjang input maksimal 256 byte. `purge_memory` melakukan
-penimpaan volatile, tetapi tidak menjamin penghapusan seluruh salinan data
-dari runtime, snapshot memori, atau perangkat keras.
+- **API v2 `sanitize_buffer_v2`:** menerima buffer milik pemanggil, panjang aktual yang akan diproses, kapasitas yang dideklarasikan, seed checksum, dan pointer keluaran checksum. API ini tidak memakai buffer global lama.
+- **API legacy:** `alloc_bus`, `quantum_seal_and_sanitize`, dan `purge_memory` tetap tersedia untuk menjaga kompatibilitas ABI. Jalur legacy masih memakai buffer global 256 byte yang dibagi antar-pemanggil dan tidak reentrant.
 
-**Integrasi:** halaman `index.html` saat ini tidak memuat atau memanggil
-modul WebAssembly. Workflow membangun artefak WASM sebagai pemeriksaan/build,
-bukan bukti bahwa fitur Rust digunakan oleh antarmuka website.
+Status hasil API v2:
+
+| Kode | Arti |
+|---:|---|
+| `0` | Berhasil |
+| `-1` | Pointer `checksum_out` null |
+| `-2` | `len` melebihi kapasitas yang dideklarasikan |
+| `-3` | Pointer buffer null ketika `len` tidak nol |
+
+**Batas keamanan FFI:** API v2 tetap merupakan fungsi `unsafe`. Pemanggil wajib memberikan buffer valid dan dapat ditulis sepanjang minimal `len` byte, pointer checksum yang valid serta sejajar untuk `u64`, dan akses eksklusif selama pemanggilan. Pemeriksaan `len <= capacity` hanya memeriksa angka kapasitas yang dikirim; pemeriksaan itu tidak dapat membuktikan bahwa pointer asing benar-benar menunjuk alokasi sebesar itu.
+
+Algoritma hanya menyaring byte yang diizinkan dan menghitung rolling checksum non-kriptografis. Algoritma ini **bukan enkripsi, bukan autentikasi, dan bukan post-quantum cryptography**. Argumen `entropy` hanya menjadi seed checksum, bukan sumber entropi kriptografis. `purge_memory` melakukan penimpaan volatile best-effort pada buffer legacy, bukan jaminan penghapusan seluruh salinan data.
+
+**Status integrasi:** halaman `index.html` saat ini belum memuat atau memanggil modul WebAssembly. Workflow membangun dan menerbitkan artefak WASM, tetapi itu belum membuktikan bahwa fitur Rust digunakan oleh antarmuka website. Dokumentasi ABI v2 tersedia di [docs/RUST-WASM-BUFFER-API-V2.md](docs/RUST-WASM-BUFFER-API-V2.md).
 
 ## Build modul Rust/WebAssembly secara lokal
 
