@@ -1,49 +1,74 @@
-# Tarhadi | Process Operator & Visionary
+# Tarhadi | Process Operator & Technology Enthusiast
 
-Portofolio resmi **Tarhadi** — Operator proses busa poliuretan (PU) untuk sektor manufaktur pendingin (*safety-first*) dengan visi menjembatani presisi lantai produksi dan rekayasa teknologi perangkat lunak serta keamanan siber.
+Portofolio profesional **Tarhadi** yang menggabungkan pengalaman di lingkungan manufaktur proses busa poliuretan (PU) untuk sektor pendingin dengan minat dan pengembangan kemampuan di bidang rekayasa perangkat lunak serta keamanan siber.
 
----
+## Live portfolio
 
-## Live Portfolio Website
-Akses halaman web portofolio interaktif (mendukung bahasa **Indonesia**, **English**, dan **中文**):
-**[https://github.io](https://github.io "Tarhadi Portfolio GitHub Pages")**
+**[Buka website portofolio](https://tarhadi97.github.io/portofolio/)**
 
----
+Website menyediakan pilihan bahasa Indonesia, English, dan 中文. Halaman utamanya berada di `index.html`.
 
-## Fitur Utama Halaman Portofolio (`index.html`)
-* **Dukungan 3 Bahasa (ID · EN · 中文):** Pengalih bahasa instan (*real-time*) tanpa memuat ulang halaman.
-* **Desain Adaptif & Efek 3D Tilt:** Mendukung tema Gelap/Terang otomatis (*prefers-color-scheme*), bilah progres gulir, dan kartu interaktif 3D.
-* **Keamanan Web Ketat:** Dilengkapi header *Content-Security-Policy (CSP)* tanpa dependensi skrip eksternal, serta modal kontak langsung (termasuk kode QR WeChat `Tarhadi97`).
-* **Siap Cetak (*Print-Ready CV*):** Tata letak khusus saat dicetak atau disimpan sebagai dokumen PDF.
+## Tentang portofolio
 
----
+- **Pengalaman manufaktur:** fokus pada proses produksi PU foam dan budaya kerja yang mengutamakan keselamatan.
+- **Minat teknologi:** pengembangan perangkat lunak, Rust, dan keamanan siber.
+- **Tampilan responsif:** layout menyesuaikan perangkat desktop maupun mobile.
+- **Multibahasa:** konten dapat ditampilkan dalam bahasa Indonesia, English, dan 中文.
+- **Tema dan aksesibilitas:** mendukung preferensi tema sistem, navigasi keyboard, serta pengurangan animasi sesuai preferensi perangkat.
+- **CV:** halaman menyediakan tata letak yang disiapkan untuk pencetakan.
 
-## Proyek Keamanan Siber Terkait
-* **[AEGIS-ABSOLUTE Core](https://github.com "AEGIS-ABSOLUTE Core Repository"):** *Post-Quantum & Information-Theoretic Security Engine* berbasis **Rust** dengan jaminan *memory-safety* tingkat kompilator.
-* **[AEGIS Sovereign Vault](https://github.com "AEGIS Sovereign Vault Repository"):** Brankas kriptografi terverifikasi matematis (*Formal Verification*) menggunakan bahasa **ATS2** dan **C** dengan *Information-Theoretic One-Time Pad* dan *Zero-Trace RAM Shredding*.
+## Proyek
 
----
+### AEGIS Zero
 
-## Struktur Repositori
+[**Tarhadi97/aegis-Zero**](https://github.com/Tarhadi97/aegis-Zero) — proyek open-source terkait pengembangan secure-channel berbasis Rust dan eksplorasi rekayasa keamanan.
+
+> Status, kemampuan, dan tingkat keamanan proyek harus dinilai berdasarkan kode, dokumentasi, serta hasil pengujian yang tersedia di repositorinya. Portofolio ini tidak menyatakan bahwa proyek telah memperoleh audit keamanan independen.
+
+## Struktur repositori
 
 ```text
 portofolio/
-├── .github/workflows/   # Otomatisasi build Rust & deployment GitHub Pages
-├── src/                 # Modul kode sumber Rust (Memory Management & Core Logic)
-├── Cargo.toml           # Konfigurasi paket dan dependensi Rust
-├── index.html           # Halaman utama web portofolio (HTML5, CSS3, Vanilla JS)
-└── README.md            # Dokumentasi repositori
+├── .github/
+│   └── workflows/
+│       └── rust.yml   # Workflow build WebAssembly dan deploy GitHub Pages
+├── src/
+│   └── lib.rs         # Library Rust
+├── Cargo.toml         # Metadata dan konfigurasi paket Rust
+├── index.html         # Website portofolio (HTML, CSS, JavaScript)
+└── README.md          # Dokumentasi repositori
 ```
 
----
+## Build modul Rust/WebAssembly secara lokal
 
-## Menjalankan Modul Rust Secara Lokal
+Repositori ini bukan aplikasi server/CLI Rust. Karena itu, `cargo run` bukan perintah yang tepat untuk menjalankannya. Workflow yang ada membangun target WebAssembly `wasm32-unknown-unknown`.
+
+Prasyarat:
+- Rust toolchain (stable)
+- Target WebAssembly
+
+Tambahkan target dan jalankan build:
 
 ```bash
-# 1. Clone repositori
-git clone https://github.com
+git clone https://github.com/Tarhadi97/portofolio.git
 cd portofolio
 
-# 2. Kompilasi dan jalankan
-cargo run --release
+rustup target add wasm32-unknown-unknown
+cargo build --release --target wasm32-unknown-unknown
 ```
+
+Hasil build berada di:
+
+```text
+target/wasm32-unknown-unknown/release/
+```
+
+## Deployment
+
+Workflow GitHub Actions berada di `.github/workflows/rust.yml`. Workflow tersebut dikonfigurasi untuk membangun artefak WebAssembly, menyiapkan `index.html`, lalu mengirim artefak ke GitHub Pages ketika ada push ke branch `main`.
+
+Keberhasilan deployment bergantung pada konfigurasi GitHub Pages, izin workflow, dan status eksekusi GitHub Actions. Periksa tab **Actions** pada repositori untuk status build/deploy terbaru.
+
+## Lisensi
+
+Belum ada lisensi yang dinyatakan dalam dokumentasi ini. Penggunaan ulang kode atau konten harus mengikuti lisensi yang nantinya ditambahkan ke repositori.
