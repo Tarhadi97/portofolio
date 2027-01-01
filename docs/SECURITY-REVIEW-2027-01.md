@@ -1,7 +1,7 @@
 # Portfolio Security Review
 
 **Review date:** 2027-01-01  
-**Reviewed revision:** `100a3ff064eb309c45e46eaf381959a7feecb75e7fa448c5d5c1b79115a87c09`  
+**Reviewed revision:** `0d73dc73a2a78c313ef30886286e497e606e2a545638b8578d6f90e1e1fc7b39`  
 **Scope:** Static source review of `index.html`, `scripts/main.js`, and the current Content Security Policy (CSP). This is not a penetration test, a hosting-header audit, or a guarantee that the deployed site is vulnerability-free.
 
 ## Executive summary
