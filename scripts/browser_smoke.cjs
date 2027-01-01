@@ -9,6 +9,18 @@ const { chromium } = require('playwright');
   page.on('pageerror', error => pageErrors.push(error.message));
   page.on('requestfailed', request => failedRequests.push(request.url() + ' (' + request.failure()?.errorText + ')'));
   page.on('response', response => { if (response.status() >= 400) badResponses.push(response.status() + ' ' + response.url()); });
+  await page.addInitScript(() => {
+    Object.defineProperty(navigator, 'clipboard', { configurable: true, value: undefined });
+    window.__printCalls = 0;
+    window.print = () => { window.__printCalls += 1; };
+    document.execCommand = command => {
+      if (command === 'copy') {
+        window.__copyCalls = (window.__copyCalls || 0) + 1;
+        return true;
+      }
+      return false;
+    };
+  });
 
   try {
     const response = await page.goto('http://127.0.0.1:4173/portofolio/', {
@@ -61,6 +73,12 @@ const { chromium } = require('playwright');
     }
 
 
+    // Print action must call the browser print API.
+    await page.locator('#printBtn').click();
+    if (await page.evaluate(() => window.__printCalls) !== 1) {
+      throw new Error('Print button did not invoke window.print exactly once');
+    }
+
     // Mobile navigation must open and close predictably.
     const menuButton = page.locator('#menuBtn');
     const navLinks = page.locator('#navlinks');
@@ -85,6 +103,18 @@ const { chromium } = require('playwright');
     if (await emailDialog.getAttribute('role') !== 'dialog' || await emailDialog.getAttribute('aria-modal') !== 'true') {
       throw new Error('Email dialog is missing modal dialog semantics');
     }
+    // Exercise the legacy copy fallback with the modern Clipboard API unavailable.
+    await page.locator('#emCopy').click();
+    const clipboardFallback = await page.evaluate(() => ({
+      calls: window.__copyCalls || 0,
+      temporaryTextareas: Array.from(document.querySelectorAll('textarea')).filter(el => el.style.position === 'fixed' && el.style.left === '-9999px').length
+    }));
+    if (clipboardFallback.calls !== 1 || clipboardFallback.temporaryTextareas !== 0) {
+      throw new Error('Clipboard fallback failed or left its temporary textarea in the DOM: ' + JSON.stringify(clipboardFallback));
+    }
+    if (!(await page.locator('#emCopy').innerText()).includes('Tersalin')) {
+      throw new Error('Clipboard fallback did not report successful copy to the user');
+    }
     await page.keyboard.press('Shift+Tab');
     if (!(await dialogFocusables.nth(focusableCount - 1).evaluate(el => el === document.activeElement))) {
       throw new Error('Shift+Tab did not wrap focus to the last dialog control');
@@ -103,6 +133,15 @@ const { chromium } = require('playwright');
     await wechatCard.click();
     const wechatDialog = page.locator('#wechat');
     if (await wechatDialog.isHidden()) throw new Error('WeChat dialog did not open');
+    const qrState = await wechatDialog.locator('img[alt]').evaluate(img => ({
+      alt: img.alt,
+      complete: img.complete,
+      naturalWidth: img.naturalWidth,
+      naturalHeight: img.naturalHeight
+    }));
+    if (!qrState.complete || qrState.naturalWidth !== 240 || qrState.naturalHeight !== 240 || !qrState.alt) {
+      throw new Error('WeChat QR image did not load and decode correctly: ' + JSON.stringify(qrState));
+    }
     if (await wechatDialog.getAttribute('role') !== 'dialog' || await wechatDialog.getAttribute('aria-modal') !== 'true') {
       throw new Error('WeChat dialog is missing modal dialog semantics');
     }
@@ -193,7 +232,7 @@ const { chromium } = require('playwright');
       throw new Error('Failed asset requests: ' + JSON.stringify({ failedRequests, badResponses }));
     }
 
-    console.log('PASS: GitHub Pages subpath asset loading, CSS rendering, JavaScript initialization, HTTP/title, language switching, mobile navigation, contact dialogs, responsive overflow, WCAG axe scan, and browser runtime');
+    console.log('PASS: GitHub Pages subpath assets, language switching, print action, clipboard fallback cleanup, WeChat QR image decode, navigation, dialogs, responsive overflow, WCAG axe scan, and browser runtime');
   } finally {
     await browser.close();
   }
