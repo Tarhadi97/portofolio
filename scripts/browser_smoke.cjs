@@ -244,7 +244,13 @@ if (!browserType) throw new Error('Unsupported PW_BROWSER value');
     }
 
 
-    // Run axe-core against the rendered page; fail on serious/critical WCAG violations.
+    // Reveal all off-screen content before the accessibility scan. Hidden reveal
+    // elements are intentionally opacity: 0 until observed; scanning them mid-state
+    // produces misleading contrast failures for text that is not currently rendered.
+    await page.locator('.reveal').evaluateAll(elements => elements.forEach(el => el.classList.add('in')));
+    await page.waitForTimeout(900);
+
+    // Run axe-core against the fully revealed page; fail on serious/critical WCAG violations.
     await page.addScriptTag({ url: '/portofolio/test-assets/axe.min.js' });
     const accessibility = await page.evaluate(async () => {
       const result = await axe.run(document, {
