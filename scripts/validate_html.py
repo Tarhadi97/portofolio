@@ -20,6 +20,9 @@ class PortfolioParser(HTMLParser):
         self.title_text = []
         self.in_title = False
         self.viewport_meta = []
+        self.meta_descriptions = []
+        self.h1_text = []
+        self.in_h1 = False
 
     def handle_starttag(self, tag, attrs):
         names = [name for name, _ in attrs]
@@ -52,17 +55,25 @@ class PortfolioParser(HTMLParser):
                 self.csp_policies.append(values.get("content") or "")
             if (values.get("name") or "").lower() == "viewport":
                 self.viewport_meta.append(values.get("content") or "")
+            if (values.get("name") or "").lower() == "description":
+                self.meta_descriptions.append(values.get("content") or "")
 
         if tag.lower() == "title":
             self.in_title = True
+        if tag.lower() == "h1":
+            self.in_h1 = True
 
     def handle_data(self, data):
         if self.in_title:
             self.title_text.append(data)
+        if self.in_h1:
+            self.h1_text.append(data)
 
     def handle_endtag(self, tag):
         if tag.lower() == "title":
             self.in_title = False
+        if tag.lower() == "h1":
+            self.in_h1 = False
 
 
 def validate_csp(policies):
@@ -123,6 +134,10 @@ def validate_html(source):
         checks["document title"] = ["missing or empty <title>"]
     if len(parser.viewport_meta) != 1 or not parser.viewport_meta[0].strip():
         checks["viewport metadata"] = ["expected exactly one non-empty viewport meta tag"]
+    if len(parser.meta_descriptions) != 1 or not parser.meta_descriptions[0].strip():
+        checks["meta description"] = ["expected exactly one non-empty description meta tag"]
+    if not "".join(parser.h1_text).strip():
+        checks["primary heading"] = ["missing or empty <h1>"]
     if not re.search(r"<!doctype\s+html\s*>", source, re.IGNORECASE):
         checks["HTML5 doctype"] = ["missing HTML5 doctype"]
     return checks
