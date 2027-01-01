@@ -33,6 +33,8 @@ jobs:
           mkdir -p portofolio
           cp index.html portofolio/
           cp -R styles scripts portofolio/
+          mkdir -p portofolio/test-assets
+          cp node_modules/axe-core/axe.min.js portofolio/test-assets/axe.min.js
       - name: Start local portfolio server
         working-directory: source
         run: |
