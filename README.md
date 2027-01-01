@@ -30,6 +30,7 @@ Website menyediakan pilihan bahasa Indonesia, English, dan 中文. Halaman utama
 ```text
 portofolio/
 ├── .github/
+│   ├── dependabot.yml
 │   └── workflows/
 │       ├── quality.yml        # Pemeriksaan HTML, JavaScript, Rust, dan build WASM
 │       ├── browser-smoke.yml  # Pengujian browser Chromium dan aksesibilitas
