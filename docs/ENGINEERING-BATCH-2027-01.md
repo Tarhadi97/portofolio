@@ -66,3 +66,34 @@ This follow-up batch adds independent checks for local asset integrity and a no-
 - The browser smoke suite opens a separate JavaScript-disabled context and checks that the no-script professional summary remains visible.
 
 The browser workflow still installs exact pinned Playwright and axe-core versions directly because a generated npm lockfile could not be reliably produced in this environment. No hand-written lockfile is introduced; deterministic npm lockfile adoption remains open.
+
+## Ringkasan
+
+Batch lanjutan untuk meningkatkan keandalan portofolio dalam **satu PR**. Perubahan menyentuh validasi HTML/SEO, integritas aset lokal, browser fallback, regression tests, CI, dan dokumentasi.
+
+## Perubahan utama
+
+1. Menambahkan validator aset lokal HTML untuk `src`, `href`, dan `poster`, serta URL aset lokal di CSS.
+2. Validator mengabaikan URL eksternal, data URI, dan fragment, tetapi menolak aset lokal yang hilang atau path yang keluar dari root repository.
+3. Menambah regression tests untuk aset valid, file HTML/CSS yang hilang, path traversal, dan pengecualian URL eksternal/data.
+4. Menambah pemeriksaan satu `<h1>` yang berisi teks dan satu meta description yang tidak kosong.
+5. Menambah regression tests untuk meta description dan primary heading yang hilang/kosong.
+6. Memasukkan validasi aset ke workflow quality checks.
+7. Menambah browser smoke test pada konteks JavaScript dinonaktifkan untuk memastikan ringkasan profesional fallback tetap dapat dibaca.
+8. Memperbarui README dan engineering batch notes.
+
+## Validasi yang wajib lulus
+
+- HTML/CSP regression tests.
+- Local asset integrity validator.
+- Inline JavaScript syntax check.
+- Python compile check.
+- Rust format, tests, Clippy, dan WASM build.
+- Chromium, Firefox, dan WebKit browser smoke tests.
+
+## Batasan yang tetap dicatat
+
+- Npm lockfile belum ditambahkan karena proses pembuatan lockfile tidak dapat diselesaikan secara andal di lingkungan ini. Tidak ada lockfile buatan tangan; browser workflow tetap menggunakan versi langsung yang dipatok.
+- Hasil CI tidak menggantikan pengujian manual assistive technology, review konfigurasi hosting, atau penetration test.
+- PR ini tidak mengubah proyek/repository lain dan tidak menggabungkan dirinya sendiri.
+
