@@ -18,14 +18,14 @@ jobs:
     name: HTML static checks
     runs-on: ubuntu-latest
     steps:
-      - name: Checkout
-        uses: actions/checkout@v4
-        with:
-          # Use the branch ref instead of the event's commit object ID.
-          # This avoids checkout failures with the repository's SHA-256 object IDs.
-          repository: ${{ github.event.pull_request.head.repo.full_name || github.repository }}
-          ref: ${{ github.event.pull_request.head.ref || github.ref_name }}
-          persist-credentials: false
+      - name: Download source archive
+        env:
+          SOURCE_REPOSITORY: ${{ github.event.pull_request.head.repo.full_name || github.repository }}
+          SOURCE_REF: ${{ github.event.pull_request.head.ref || github.ref_name }}
+        run: |
+          set -euo pipefail
+          archive_url="https://codeload.github.com/${SOURCE_REPOSITORY}/tar.gz/refs/heads/${SOURCE_REF}"
+          curl --fail --location --silent --show-error "$archive_url" | tar --extract --gzip --strip-components=1 --directory "$GITHUB_WORKSPACE"
       - name: Validate portfolio structure
         run: python3 scripts/validate_html.py index.html
 
@@ -33,13 +33,14 @@ jobs:
     name: Rust format, lint, and WASM build
     runs-on: ubuntu-latest
     steps:
-      - name: Checkout
-        uses: actions/checkout@v4
-        with:
-          # Keep both jobs on the same source branch and avoid SHA-based checkout.
-          repository: ${{ github.event.pull_request.head.repo.full_name || github.repository }}
-          ref: ${{ github.event.pull_request.head.ref || github.ref_name }}
-          persist-credentials: false
+      - name: Download source archive
+        env:
+          SOURCE_REPOSITORY: ${{ github.event.pull_request.head.repo.full_name || github.repository }}
+          SOURCE_REF: ${{ github.event.pull_request.head.ref || github.ref_name }}
+        run: |
+          set -euo pipefail
+          archive_url="https://codeload.github.com/${SOURCE_REPOSITORY}/tar.gz/refs/heads/${SOURCE_REF}"
+          curl --fail --location --silent --show-error "$archive_url" | tar --extract --gzip --strip-components=1 --directory "$GITHUB_WORKSPACE"
       - name: Install stable Rust and WASM target
         uses: dtolnay/rust-toolchain@stable
         with:
