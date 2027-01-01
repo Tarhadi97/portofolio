@@ -1,7 +1,7 @@
 # Portfolio Security Review
 
 **Review date:** 2027-01-01  
-**Reviewed revision:** `e9734d0fcfa9cfb8640bf1c345750d8240762f12af28af50726d8b34bce115b8`  
+**Reviewed revision:** `100a3ff064eb309c45e46eaf381959a7feecb75e7fa448c5d5c1b79115a87c09`  
 **Scope:** Static source review of `index.html`, `scripts/main.js`, and the current Content Security Policy (CSP). This is not a penetration test, a hosting-header audit, or a guarantee that the deployed site is vulnerability-free.
 
 ## Executive summary
@@ -15,11 +15,12 @@ The portfolio uses same-origin JavaScript and CSS files. The current CSP blocks 
 Current policy in `index.html`:
 
 ```text
-default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; base-uri 'none'; form-action 'none'
+default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; base-uri 'none'; form-action 'none'; object-src 'none'
 ```
 
 - `script-src 'self'` permits scripts loaded from the same origin and does not include `'unsafe-inline'`.
 - `style-src 'self' 'unsafe-inline'` permits same-origin stylesheets and inline style attributes/blocks.
+- `object-src 'none'` blocks plugin-based embedded content such as object and embed elements.
 - The page loads its executable application code from `scripts/main.js`. Its JSON-LD metadata block is structured data, not executable application JavaScript.
 - Runtime code writes style properties for modal scroll locking, temporary clipboard fallback positioning, and CSS custom properties used by visual effects. Removing `'unsafe-inline'` from `style-src` without redesigning those behaviors may break functionality.
 
@@ -60,7 +61,7 @@ Browser smoke tests and axe-core checks detect selected regressions. They do not
 ## Validation evidence and limitations
 
 - The reviewed HTML references same-origin `styles/main.css` and `scripts/main.js`.
-- The current CSP contains `script-src 'self'` and `style-src 'self' 'unsafe-inline'`.
+- The current CSP contains `script-src 'self'`, `style-src 'self' 'unsafe-inline'`, and `object-src 'none'`.
 - The application code performs runtime style writes; therefore the remaining inline-style allowance is not described as unnecessary.
 - Automated browser and accessibility checks are regression tests, not security certification.
 - No live penetration test, hosting response-header audit, or exhaustive dependency audit was performed as part of this review.
@@ -74,4 +75,4 @@ Browser smoke tests and axe-core checks detect selected regressions. They do not
 
 ## Conclusion
 
-The current policy is materially stronger for scripts than the previous review described: inline executable scripts are not permitted by `script-src`. Inline styles remain permitted for compatibility with runtime style updates. This review is limited to the inspected source and must not be interpreted as a security certification.
+The current policy is materially stronger for scripts than the previous review described: inline executable scripts are not permitted by `script-src`, and embedded objects are explicitly disabled by `object-src 'none'`. Inline styles remain permitted for compatibility with runtime style updates. This review is limited to the inspected source and must not be interpreted as a security certification.
