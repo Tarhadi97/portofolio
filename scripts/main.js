@@ -257,10 +257,20 @@
     var d = waDigits(String(CONTACT.whatsapp || '')); if (!d) return;
     var msg = encodeURIComponent(tr('wa_msg'));
     e.preventDefault();
-    var t = setTimeout(function(){ if (!document.hidden) window.location.href = 'https://wa.me/' + d + '?text=' + msg; }, 1500);
-    document.addEventListener('visibilitychange', function once(){
-      if (document.hidden) { clearTimeout(t); document.removeEventListener('visibilitychange', once); }
-    });
+    var fallbackUrl = 'https://wa.me/' + d + '?text=' + msg;
+    var timer = null;
+    function cleanup(){
+      if (timer !== null) { clearTimeout(timer); timer = null; }
+      document.removeEventListener('visibilitychange', onVisibilityChange);
+    }
+    function onVisibilityChange(){
+      if (document.hidden) cleanup();
+    }
+    document.addEventListener('visibilitychange', onVisibilityChange);
+    timer = setTimeout(function(){
+      cleanup();
+      if (!document.hidden) window.location.href = fallbackUrl;
+    }, 1500);
     window.location.href = 'whatsapp://send?phone=' + d + '&text=' + msg;
   }
   document.addEventListener('click', function(e){
