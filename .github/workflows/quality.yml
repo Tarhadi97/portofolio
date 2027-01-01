@@ -32,6 +32,8 @@ jobs:
         run: python3 -m unittest -v scripts.test_validate_html
       - name: Validate inline JavaScript syntax
         run: python3 scripts/validate_inline_js.py index.html
+      - name: Validate local HTML and stylesheet assets
+        run: python3 scripts/validate_assets.py index.html .
       - name: Compile-check Python validation scripts
         run: python3 -m compileall -q scripts
 

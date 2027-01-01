@@ -272,6 +272,17 @@ if (!browserType) throw new Error('Unsupported PW_BROWSER value');
       console.warn('Non-blocking accessibility findings: ' + JSON.stringify(accessibility));
     }
 
+    // The portfolio must remain useful when JavaScript is unavailable.
+    const noJsContext = await browser.newContext({ javaScriptEnabled: false });
+    const noJsPage = await noJsContext.newPage();
+    const noJsResponse = await noJsPage.goto('http://127.0.0.1:4173/portofolio/', { waitUntil: 'networkidle' });
+    if (!noJsResponse || !noJsResponse.ok()) throw new Error('No-JavaScript fallback did not return a successful response');
+    const fallback = noJsPage.locator('.noscript-fallback');
+    if (!(await fallback.isVisible()) || !(await fallback.innerText()).includes('Manufacturing Process Operator')) {
+      throw new Error('No-JavaScript fallback is missing its readable professional summary');
+    }
+    await noJsContext.close();
+
     if (pageErrors.length) {
       throw new Error('Browser JavaScript errors: ' + pageErrors.join(' | '));
     }
