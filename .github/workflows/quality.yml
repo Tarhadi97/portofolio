@@ -38,6 +38,8 @@ jobs:
         run: python3 -m unittest -v scripts.test_validate_js_security
       - name: Validate local HTML and stylesheet assets
         run: python3 scripts/validate_assets.py index.html .
+      - name: Run live HTTP header audit regression tests
+        run: python3 -m unittest -v scripts.test_live_headers
       - name: Compile-check Python validation scripts
         run: python3 -m compileall -q scripts
 
