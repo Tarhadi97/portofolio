@@ -291,7 +291,12 @@
   document.addEventListener('keydown', function(e){
     if (e.key === 'Escape') closeDlg();
     if (e.key === 'Tab' && dlg) {
-      var f = dlg.querySelectorAll('button:not([hidden]), a[href], input, [tabindex]:not([tabindex="-1"])');
+      var f = Array.prototype.filter.call(
+        dlg.querySelectorAll('a[href], area[href], input:not([disabled]), select:not([disabled]), textarea:not([disabled]), button:not([disabled]), iframe, object, embed, [contenteditable="true"], [tabindex]:not([tabindex="-1"])'),
+        function(el){
+          return !el.hidden && el.getAttribute('aria-hidden') !== 'true' && el.getClientRects().length > 0;
+        }
+      );
       if (!f.length) return;
       var first = f[0], last = f[f.length - 1];
       if (e.shiftKey && document.activeElement === first) { e.preventDefault(); last.focus(); }
