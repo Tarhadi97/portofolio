@@ -55,6 +55,16 @@ class ContentSecurityPolicyTests(unittest.TestCase):
         policy = SAFE_POLICY.replace("default-src 'none'", "default-src 'none' https:")
         self.assertTrue(any("default-src" in problem for problem in validate_csp([policy])))
 
+    def test_rejects_unreviewed_connect_src_directive(self):
+        policy = SAFE_POLICY + "; connect-src https:"
+        self.assertTrue(any("unexpected CSP directive: connect-src" in problem
+                            for problem in validate_csp([policy])))
+
+    def test_rejects_unreviewed_report_uri_directive(self):
+        policy = SAFE_POLICY + "; report-uri https://example.invalid/csp"
+        self.assertTrue(any("unexpected CSP directive: report-uri" in problem
+                            for problem in validate_csp([policy])))
+
 
 if __name__ == "__main__":
     unittest.main()

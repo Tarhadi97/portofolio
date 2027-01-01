@@ -39,7 +39,7 @@ class PortfolioParser(HTMLParser):
 
 
 def validate_csp(policies):
-    """Enforce the documented CSP baseline without weakening script restrictions."""
+    """Enforce the documented CSP baseline and reject unreviewed directives."""
     problems = []
     if len(policies) != 1:
         return [f"expected exactly one CSP meta policy, found {len(policies)}"]
@@ -54,9 +54,6 @@ def validate_csp(policies):
             problems.append(f"duplicate CSP directive: {name}")
         directives[name] = {token.lower() for token in tokens[1:]}
 
-    # This is an intentional allowlist for the site's current CSP. Exact sets
-    # prevent broad schemes (for example https: or data:) from silently being
-    # added to script/style sources alongside the currently permitted values.
     expected = {
         "default-src": {"'none'"},
         "script-src": {"'self'"},
@@ -65,16 +62,18 @@ def validate_csp(policies):
         "img-src": {"'self'", "data:"},
         "base-uri": {"'none'"},
         "form-action": {"'none'"},
+        "object-src": {"'none'"},
     }
+    unexpected = sorted(set(directives) - set(expected))
+    for name in unexpected:
+        problems.append(f"unexpected CSP directive: {name}")
+
     for name, allowed in expected.items():
         if directives.get(name) != allowed:
             problems.append(
                 f"{name} must be exactly {' '.join(sorted(allowed))}; "
                 f"found {' '.join(sorted(directives.get(name, set())))}"
             )
-
-    if directives.get("object-src") != {"'none'"}:
-        problems.append("object-src must be explicitly set to 'none'")
 
     return problems
 
