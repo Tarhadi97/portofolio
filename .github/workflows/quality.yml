@@ -44,8 +44,9 @@ jobs:
           archive_url="https://codeload.github.com/${GITHUB_REPOSITORY}/tar.gz/${SOURCE_SHA}"
           curl --fail --location --silent --show-error "$archive_url" | tar --extract --gzip --strip-components=1 --directory "$GITHUB_WORKSPACE"
       - name: Install stable Rust and WASM target
-        uses: dtolnay/rust-toolchain@stable
+        uses: dtolnay/rust-toolchain@d915a31d3cb64096b97269d1c7dd6373c82e7d31 # master
         with:
+          toolchain: stable
           targets: wasm32-unknown-unknown
           components: rustfmt, clippy
       - name: Check formatting
