@@ -23,7 +23,7 @@ jobs:
           node-version: 22
       - name: Install Playwright
         working-directory: source
-        run: npm install --no-save playwright
+        run: npm install --no-save playwright axe-core
       - name: Install Chromium
         working-directory: source
         run: npx playwright install --with-deps chromium
