@@ -1,7 +1,9 @@
-const { chromium } = require('playwright');
+const { chromium, firefox, webkit } = require('playwright');
+const browserType = { chromium, firefox, webkit }[process.env.PW_BROWSER || 'chromium'];
+if (!browserType) throw new Error('Unsupported PW_BROWSER value');
 
 (async () => {
-  const browser = await chromium.launch({ headless: true });
+  const browser = await browserType.launch({ headless: true });
   const page = await browser.newPage({ viewport: { width: 390, height: 844 } });
   const pageErrors = [];
   const failedRequests = [];
@@ -16,7 +18,7 @@ const { chromium } = require('playwright');
     document.execCommand = command => {
       if (command === 'copy') {
         window.__copyCalls = (window.__copyCalls || 0) + 1;
-        return true;
+        return window.__copyShouldSucceed !== false;
       }
       return false;
     };
@@ -56,6 +58,16 @@ const { chromium } = require('playwright');
     if (!assetState.jsSrc || !assetState.translatedHero) {
       throw new Error('External JavaScript did not initialize page content under /portofolio/: ' + JSON.stringify(assetState));
     }
+
+    // Scroll reveal must remain hidden before intersection and become visible after it.
+    const finalReveal = page.locator('.reveal').last();
+    const initialRevealOpacity = await finalReveal.evaluate(el => getComputedStyle(el).opacity);
+    if (initialRevealOpacity !== '0') {
+      throw new Error('Scroll reveal element is visible before entering the viewport: ' + initialRevealOpacity);
+    }
+    await finalReveal.scrollIntoViewIfNeeded();
+    await page.waitForFunction(el => el.classList.contains('in') && getComputedStyle(el).opacity === '1', await finalReveal.elementHandle(), { timeout: 5000 });
+    await page.evaluate(() => window.scrollTo(0, 0));
 
     await page.locator('[data-lang="en"]').click();
     if (await page.locator('html').getAttribute('lang') !== 'en') {
@@ -143,6 +155,9 @@ const { chromium } = require('playwright');
     if (!(await page.locator('#emCopy').innerText()).includes('Tersalin')) {
       throw new Error('Clipboard fallback did not report successful copy to the user');
     }
+    await page.evaluate(() => { window.__copyShouldSucceed = false; });
+    await page.locator('#emCopy').click();
+    await page.waitForFunction(() => document.querySelector('#emCopy')?.textContent === 'Gagal menyalin');
     await dialogFocusables.first().focus();
     await page.keyboard.press('Shift+Tab');
     if (!(await dialogFocusables.nth(focusableCount - 1).evaluate(el => el === document.activeElement))) {
@@ -216,23 +231,16 @@ const { chromium } = require('playwright');
       throw new Error('Focus was not restored to the WeChat contact trigger');
     }
 
-    // The page should not introduce horizontal overflow at the mobile viewport.
-    const mobileWidth = await page.evaluate(() => ({
-      viewport: document.documentElement.clientWidth,
-      content: document.documentElement.scrollWidth
-    }));
-    if (mobileWidth.content > mobileWidth.viewport + 1) {
-      throw new Error('Horizontal overflow at mobile viewport: ' + JSON.stringify(mobileWidth));
-    }
-
-    // Recheck a desktop viewport for unexpected horizontal overflow.
-    await page.setViewportSize({ width: 1440, height: 900 });
-    const desktopWidth = await page.evaluate(() => ({
-      viewport: document.documentElement.clientWidth,
-      content: document.documentElement.scrollWidth
-    }));
-    if (desktopWidth.content > desktopWidth.viewport + 1) {
-      throw new Error('Horizontal overflow at desktop viewport: ' + JSON.stringify(desktopWidth));
+    // Check common narrow, tablet, and desktop widths for horizontal overflow.
+    for (const width of [320, 360, 375, 390, 414, 768, 1024, 1440]) {
+      await page.setViewportSize({ width, height: 900 });
+      const dimensions = await page.evaluate(() => ({
+        viewport: document.documentElement.clientWidth,
+        content: document.documentElement.scrollWidth
+      }));
+      if (dimensions.content > dimensions.viewport + 1) {
+        throw new Error('Horizontal overflow at ' + width + 'px viewport: ' + JSON.stringify(dimensions));
+      }
     }
 
 
@@ -265,7 +273,7 @@ const { chromium } = require('playwright');
       throw new Error('Failed asset requests: ' + JSON.stringify({ failedRequests, badResponses }));
     }
 
-    console.log('PASS: GitHub Pages subpath assets, language switching, print action, clipboard fallback cleanup, WeChat QR image decode, navigation, dialogs, responsive overflow, WCAG axe scan, and browser runtime');
+    console.log('PASS (' + (process.env.PW_BROWSER || 'chromium') + '): GitHub Pages subpath assets, scroll reveal, language switching, print action, clipboard success/failure feedback, WeChat QR image decode, navigation, dialogs, 8 responsive widths, WCAG axe scan, and browser runtime');
   } finally {
     await browser.close();
   }
