@@ -60,7 +60,13 @@ The baseline `styles/main.css` ends with a global `.reveal` rule that forces `op
 
 **Recommendation:** Remove the global reveal override, preserve the horizontal overflow guard, and add a browser regression test that checks a reveal element transitions from its hidden state to its visible state when it enters the viewport.
 
-### 7. Automated checks have limits
+### 7. CI dependency reproducibility
+
+The browser workflow installs exact top-level versions of Playwright and axe-core, but the repository does not currently commit an npm manifest and lockfile for the browser-test toolchain. Exact direct versions reduce drift, but transitive npm dependency resolution is not fully locked across future runs.
+
+**Recommendation:** Add a reviewed `package.json` and generated `package-lock.json`, then use `npm ci` in CI. Do not hand-author a lockfile; generate and validate it with npm so integrity hashes and the complete dependency graph are correct.
+
+### 8. Automated checks have limits
 
 Browser smoke tests and axe-core checks detect selected regressions. They do not establish complete keyboard, screen-reader, privacy, browser-compatibility, or security correctness.
 
