@@ -71,6 +71,7 @@ Status hasil API v2:
 | `-1` | Pointer `checksum_out` null |
 | `-2` | `len` melebihi kapasitas yang dideklarasikan |
 | `-3` | Pointer buffer null ketika `len` tidak nol |
+| `-4` | `len` melebihi batas maksimum panjang slice Rust (`isize::MAX`) |
 
 **Batas keamanan FFI:** API v2 tetap merupakan fungsi `unsafe`. Pemanggil wajib memberikan buffer valid dan dapat ditulis sepanjang minimal `len` byte, pointer checksum yang valid serta sejajar untuk `u64`, dan akses eksklusif selama pemanggilan. Pemeriksaan `len <= capacity` hanya memeriksa angka kapasitas yang dikirim; pemeriksaan itu tidak dapat membuktikan bahwa pointer asing benar-benar menunjuk alokasi sebesar itu.
 
@@ -107,7 +108,7 @@ target/wasm32-unknown-unknown/release/
 GitHub Actions menjalankan tiga workflow dengan tanggung jawab berbeda:
 
 1. **Portfolio Quality Checks** (`.github/workflows/quality.yml`) — berjalan pada pull request ke `main` dan push ke `main`. Memeriksa struktur HTML, aturan CSP, sintaks JavaScript inline, format Rust, unit test, Clippy, dan build WebAssembly.
-2. **Browser smoke tests** (`.github/workflows/browser-smoke.yml`) — berjalan pada pull request ke `main` dan push ke `main`. Menjalankan pengujian Chromium untuk alur antarmuka dan pemeriksaan aksesibilitas otomatis yang tercakup dalam skrip browser.
+2. **Browser smoke tests** (`.github/workflows/browser-smoke.yml`) — berjalan pada pull request ke `main` dan push ke `main`. Menjalankan smoke test pada Chromium, Firefox, dan WebKit, termasuk pemeriksaan reveal, clipboard, navigasi, dialog, delapan lebar viewport, serta pemeriksaan aksesibilitas otomatis yang tercakup dalam skrip browser.
 3. **Deploy Rust Wasm** (`.github/workflows/rust.yml`) — berjalan ketika ada push ke `main`. Membangun artefak WebAssembly, menyiapkan file website, lalu menerbitkan hasilnya ke GitHub Pages.
 
 Status workflow terbaru dapat diperiksa pada tab **Actions** di repositori. Status workflow yang berhasil merupakan bukti bahwa pemeriksaan otomatis yang didefinisikan telah lulus, bukan jaminan bahwa semua kemungkinan bug atau masalah keamanan telah ditemukan.

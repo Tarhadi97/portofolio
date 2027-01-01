@@ -458,7 +458,7 @@
   @media print{ .deep{display:none!important} .reveal,.tl > li.reveal{rotate:none} }
 
 
-.reveal{opacity:1!important;translate:none!important;scale:1!important;rotate:none!important}
+/* Reveal states are controlled by IntersectionObserver; keep their transitions intact. */
 
 /* Prevent decorative 3D transforms and fixed UI from widening the mobile page. */
 html, body {
