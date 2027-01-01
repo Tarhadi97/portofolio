@@ -77,8 +77,32 @@ const { chromium } = require('playwright');
     await wechatCard.click();
     const wechatDialog = page.locator('#wechat');
     if (await wechatDialog.isHidden()) throw new Error('WeChat dialog did not open');
-    await wechatDialog.locator('[data-close]').click();
+    if (await wechatDialog.getAttribute('role') !== 'dialog' || await wechatDialog.getAttribute('aria-modal') !== 'true') {
+      throw new Error('WeChat dialog is missing modal dialog semantics');
+    }
+    const wechatTitleId = await wechatDialog.getAttribute('aria-labelledby');
+    if (!wechatTitleId || !(await page.locator('#' + wechatTitleId).isVisible())) {
+      throw new Error('WeChat dialog is missing a visible accessible title');
+    }
+    const wechatClose = wechatDialog.locator('[data-close]');
+    const closeLabel = (await wechatClose.getAttribute('aria-label')) || (await wechatClose.innerText());
+    if (!closeLabel || !closeLabel.trim()) throw new Error('WeChat close control has no accessible name');
+    const wechatFocusables = wechatDialog.locator('button:not([hidden]), a[href], input, [tabindex]:not([tabindex="-1"])');
+    const wechatFocusableCount = await wechatFocusables.count();
+    if (wechatFocusableCount < 1) throw new Error('WeChat dialog has no keyboard-focusable controls');
+    await page.keyboard.press('Shift+Tab');
+    if (!(await wechatFocusables.nth(wechatFocusableCount - 1).evaluate(el => el === document.activeElement))) {
+      throw new Error('WeChat Shift+Tab did not wrap focus to the last dialog control');
+    }
+    await page.keyboard.press('Tab');
+    if (!(await wechatFocusables.first().evaluate(el => el === document.activeElement))) {
+      throw new Error('WeChat Tab did not wrap focus to the first dialog control');
+    }
+    await wechatClose.click();
     if (!(await wechatDialog.isHidden())) throw new Error('WeChat dialog did not close from its close button');
+    if (!(await wechatCard.evaluate(el => el === document.activeElement))) {
+      throw new Error('Focus was not restored to the WeChat contact trigger');
+    }
 
     // The page should not introduce horizontal overflow at the mobile viewport.
     const mobileWidth = await page.evaluate(() => ({
