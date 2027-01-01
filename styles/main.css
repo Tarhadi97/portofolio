@@ -152,6 +152,7 @@
   .emlist{display:grid;gap:10px}
   .emlist .btn{justify-content:center;width:100%}
   .idrow{display:grid;gap:6px;justify-items:center;margin:0 0 14px}
+  .idrow[hidden]{display:none}
   .idrow small{color:var(--muted)}
   .idrow b{font:700 18px ui-monospace,Menlo,Consolas,monospace;overflow-wrap:anywhere}
   @media print{.wcmodal{display:none!important}}

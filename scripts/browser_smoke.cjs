@@ -113,6 +113,20 @@ const { chromium } = require('playwright');
     const wechatClose = wechatDialog.locator('[data-close]');
     const closeLabel = (await wechatClose.getAttribute('aria-label')) || (await wechatClose.innerText());
     if (!closeLabel || !closeLabel.trim()) throw new Error('WeChat close control has no accessible name');
+
+    // Optional WeChat ID controls may be hidden by their parent. They must not
+    // become the last focus target or let keyboard focus escape the dialog.
+    await page.locator('#wcIdRow').evaluate(el => { el.hidden = true; });
+    await page.keyboard.press('Tab');
+    if (!(await wechatClose.evaluate(el => el === document.activeElement))) {
+      throw new Error('Tab escaped the WeChat dialog when its optional ID row was hidden');
+    }
+    await page.keyboard.press('Shift+Tab');
+    if (!(await wechatClose.evaluate(el => el === document.activeElement))) {
+      throw new Error('Shift+Tab escaped the WeChat dialog when its optional ID row was hidden');
+    }
+    await page.locator('#wcIdRow').evaluate(el => { el.hidden = false; });
+
     const wechatFocusables = wechatDialog.locator('button:not([hidden]), a[href], input, [tabindex]:not([tabindex="-1"])');
     const wechatFocusableCount = await wechatFocusables.count();
     if (wechatFocusableCount < 1) throw new Error('WeChat dialog has no keyboard-focusable controls');
