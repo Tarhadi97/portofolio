@@ -21,6 +21,10 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v4
         with:
+          # Use the branch ref instead of the event's commit object ID.
+          # This avoids checkout failures with the repository's SHA-256 object IDs.
+          repository: ${{ github.event.pull_request.head.repo.full_name || github.repository }}
+          ref: ${{ github.event.pull_request.head.ref || github.ref_name }}
           persist-credentials: false
       - name: Validate portfolio structure
         run: python3 scripts/validate_html.py index.html
@@ -32,6 +36,9 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v4
         with:
+          # Keep both jobs on the same source branch and avoid SHA-based checkout.
+          repository: ${{ github.event.pull_request.head.repo.full_name || github.repository }}
+          ref: ${{ github.event.pull_request.head.ref || github.ref_name }}
           persist-credentials: false
       - name: Install stable Rust and WASM target
         uses: dtolnay/rust-toolchain@stable
