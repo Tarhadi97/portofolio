@@ -18,6 +18,7 @@
 #[cfg(test)]
 extern crate std;
 
+#[cfg(not(test))]
 use core::panic::PanicInfo;
 use core::ptr::{addr_of_mut, write_volatile};
 
