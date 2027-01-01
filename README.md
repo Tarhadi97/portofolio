@@ -71,6 +71,7 @@ Status hasil API v2:
 | `-1` | Pointer `checksum_out` null |
 | `-2` | `len` melebihi kapasitas yang dideklarasikan |
 | `-3` | Pointer buffer null ketika `len` tidak nol |
+| `-4` | `len` melebihi batas maksimum panjang slice Rust (`isize::MAX`) |
 
 **Batas keamanan FFI:** API v2 tetap merupakan fungsi `unsafe`. Pemanggil wajib memberikan buffer valid dan dapat ditulis sepanjang minimal `len` byte, pointer checksum yang valid serta sejajar untuk `u64`, dan akses eksklusif selama pemanggilan. Pemeriksaan `len <= capacity` hanya memeriksa angka kapasitas yang dikirim; pemeriksaan itu tidak dapat membuktikan bahwa pointer asing benar-benar menunjuk alokasi sebesar itu.
 
