@@ -54,26 +54,27 @@ def validate_csp(policies):
             problems.append(f"duplicate CSP directive: {name}")
         directives[name] = {token.lower() for token in tokens[1:]}
 
-    if "'none'" not in directives.get("default-src", set()):
-        problems.append("default-src must contain 'none'")
+    # This is an intentional allowlist for the site's current CSP. Exact sets
+    # prevent broad schemes (for example https: or data:) from silently being
+    # added to script/style sources alongside the currently permitted values.
+    expected = {
+        "default-src": {"'none'"},
+        "script-src": {"'self'"},
+        # Inline styles are currently needed by documented runtime style mutations.
+        "style-src": {"'self'", "'unsafe-inline'"},
+        "img-src": {"'self'", "data:"},
+        "base-uri": {"'none'"},
+        "form-action": {"'none'"},
+    }
+    for name, allowed in expected.items():
+        if directives.get(name) != allowed:
+            problems.append(
+                f"{name} must be exactly {' '.join(sorted(allowed))}; "
+                f"found {' '.join(sorted(directives.get(name, set())))}"
+            )
 
-    script_sources = directives.get("script-src", set())
-    if "'self'" not in script_sources:
-        problems.append("script-src must contain 'self'")
-    if script_sources.intersection({"'unsafe-inline'", "'unsafe-eval'", "*"}):
-        problems.append("script-src must not contain unsafe-inline, unsafe-eval, or wildcard sources")
-
-    # Inline styles are currently needed by documented runtime style mutations.
-    style_sources = directives.get("style-src", set())
-    if "'self'" not in style_sources or "'unsafe-inline'" not in style_sources:
-        problems.append("style-src must retain 'self' and the currently required 'unsafe-inline' allowance")
-    if style_sources.intersection({"'unsafe-eval'", "*"}):
-        problems.append("style-src must not contain unsafe-eval or wildcard sources")
-
-    if "object-src" in directives and "'none'" not in directives["object-src"]:
-        problems.append("object-src, when present, must be 'none'")
-    if "base-uri" in directives and "'none'" not in directives["base-uri"]:
-        problems.append("base-uri, when present, must be 'none'")
+    if directives.get("object-src") != {"'none'"}:
+        problems.append("object-src must be explicitly set to 'none'")
 
     return problems
 
