@@ -93,7 +93,11 @@ const { chromium } = require('playwright');
 
     // Contact dialogs must open, close with Escape, and restore focus.
     const emailCard = page.locator('#contacts a[data-brand="email"]');
+    await page.evaluate(() => { document.body.style.overflow = 'clip'; });
     await emailCard.click();
+    if (await page.evaluate(() => document.body.style.overflow) !== 'hidden') {
+      throw new Error('Opening the email dialog did not lock body scrolling');
+    }
     const emailDialog = page.locator('#emailbox');
     if (await emailDialog.isHidden()) throw new Error('Email dialog did not open');
     // Dialog focus must remain inside the modal in both tab directions.
@@ -126,6 +130,10 @@ const { chromium } = require('playwright');
     }
     await page.keyboard.press('Escape');
     if (!(await emailDialog.isHidden())) throw new Error('Email dialog did not close with Escape');
+    if (await page.evaluate(() => document.body.style.overflow) !== 'clip') {
+      throw new Error('Closing the email dialog did not restore the previous body overflow style');
+    }
+    await page.evaluate(() => { document.body.style.overflow = ''; });
     if (!(await emailCard.evaluate(el => el === document.activeElement))) {
       throw new Error('Focus was not restored to the email contact trigger');
     }
