@@ -43,6 +43,18 @@ class ContentSecurityPolicyTests(unittest.TestCase):
         policy = SAFE_POLICY.replace("default-src 'none'", "default-src 'self'")
         self.assertTrue(any("default-src" in problem for problem in validate_csp([policy])))
 
+    def test_rejects_broad_https_script_scheme(self):
+        policy = SAFE_POLICY.replace("script-src 'self'", "script-src 'self' https:")
+        self.assertTrue(any("script-src" in problem for problem in validate_csp([policy])))
+
+    def test_requires_explicit_object_src_none(self):
+        policy = SAFE_POLICY.replace("; base-uri", "; object-src 'self'; base-uri")
+        self.assertTrue(any("object-src" in problem for problem in validate_csp([policy])))
+
+    def test_rejects_additional_default_source(self):
+        policy = SAFE_POLICY.replace("default-src 'none'", "default-src 'none' https:")
+        self.assertTrue(any("default-src" in problem for problem in validate_csp([policy])))
+
 
 if __name__ == "__main__":
     unittest.main()
