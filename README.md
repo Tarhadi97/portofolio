@@ -40,6 +40,25 @@ portofolio/
 └── COPYRIGHT.md      # Pemberitahuan hak cipta dan penggunaan
 ```
 
+## Batasan modul Rust/WebAssembly
+
+Modul Rust saat ini menyediakan buffer global 256 byte, penyaringan karakter,
+checksum bergulir non-kriptografis, dan penimpaan buffer dengan nol. Nama
+`quantum_seal_and_sanitize` adalah nama simbol API yang dipertahankan untuk
+kompatibilitas; implementasinya **bukan enkripsi**, bukan autentikasi, dan
+bukan algoritma post-quantum. Argumen `entropy` hanya menjadi nilai awal
+checksum, bukan sumber entropi yang tervalidasi.
+
+Buffer bersifat global dan dibagikan. Pemanggil wajib menserialisasi seluruh
+akses dan tidak boleh mengakses indeks di luar 0–255. Fungsi pemrosesan
+membatasi panjang input maksimal 256 byte. `purge_memory` melakukan
+penimpaan volatile, tetapi tidak menjamin penghapusan seluruh salinan data
+dari runtime, snapshot memori, atau perangkat keras.
+
+**Integrasi:** halaman `index.html` saat ini tidak memuat atau memanggil
+modul WebAssembly. Workflow membangun artefak WASM sebagai pemeriksaan/build,
+bukan bukti bahwa fitur Rust digunakan oleh antarmuka website.
+
 ## Build modul Rust/WebAssembly secara lokal
 
 Repositori ini bukan aplikasi server/CLI Rust. Karena itu, `cargo run` bukan perintah yang tepat untuk menjalankannya. Workflow yang ada membangun target WebAssembly `wasm32-unknown-unknown`.
