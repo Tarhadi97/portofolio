@@ -47,8 +47,6 @@ portofolio/
 │   ├── validate_inline_js.py
 │   ├── validate_assets.py      # Validasi aset lokal HTML dan CSS
 │   ├── test_validate_assets.py # Regression test validasi aset
-│   ├── validate_assets.py     # Validasi aset lokal HTML dan CSS
-│   ├── test_validate_assets.py # Regression test validasi aset
 │   └── browser_smoke.cjs
 ├── styles/
 │   └── main.css
