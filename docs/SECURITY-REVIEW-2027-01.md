@@ -1,107 +1,98 @@
 # Portfolio Security Review
 
-**Review date:** 2027-01-01  
-**Reviewed baseline revision:** `2d267611b8ed55460a9ae890f4d2f7973baa2004fac32ab6e188a6964116def5`  
-**Scope:** Static source review of `index.html`, `scripts/main.js`, and the current Content Security Policy (CSP). This is not a penetration test, a hosting-header audit, or a guarantee that the deployed site is vulnerability-free.
+**Review date:** 2027-01-02  
+**Reviewed revision:** `8b1f32f3b718dffde571d72ce0d519a9a7568bb6ad59b3c2089782f3157fd07b`  
+**Scope:** source and CI review of the portfolio repository. This is not a penetration test, hosting-header audit, or security certification.
 
 ## Executive summary
 
-The portfolio uses same-origin JavaScript and CSS files. The current CSP blocks inline executable scripts, while still allowing inline styles. That remaining style allowance is relevant because the interface updates CSS properties at runtime for dialogs, pointer effects, and motion. No claim of complete security is made by this source review.
+The portfolio uses same-origin application JavaScript and CSS. Its documented Content Security Policy blocks inline executable scripts, while allowing inline styles for compatibility with runtime style changes. CI now includes HTML/CSP validation, asset checks, a targeted JavaScript dangerous-sink guard, reproducible browser-test dependencies, and browser smoke tests on Chromium, Firefox, and WebKit.
 
-## Findings
+The latest main-branch Quality, Browser, and Deploy workflows passed after PR #56. Those results demonstrate that the configured checks completed; they do not establish that the site is vulnerability-free.
 
-This review was refreshed against the baseline revision above after a repository-wide source and workflow inspection. The follow-up fixes are being proposed separately in branch `fix/portfolio-audit-2027-01`; this document describes the baseline and does not claim that those proposed changes have already passed CI or been deployed.
+## Findings and controls
 
-### 1. CSP blocks inline scripts; inline styles remain allowed
+### 1. Content Security Policy
 
-Current policy in `index.html`:
+The policy in `index.html` includes:
 
 ```text
 default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; base-uri 'none'; form-action 'none'; object-src 'none'
 ```
 
-- `script-src 'self'` permits scripts loaded from the same origin and does not include `'unsafe-inline'`.
-- `style-src 'self' 'unsafe-inline'` permits same-origin stylesheets and inline style attributes/blocks.
-- `object-src 'none'` blocks plugin-based embedded content such as object and embed elements.
-- The page loads its executable application code from `scripts/main.js`. Its JSON-LD metadata block is structured data, not executable application JavaScript.
-- Runtime code writes style properties for modal scroll locking, temporary clipboard fallback positioning, and CSS custom properties used by visual effects. Removing `'unsafe-inline'` from `style-src` without redesigning those behaviors may break functionality.
+- `script-src 'self'` permits same-origin scripts and does not permit inline executable scripts.
+- `style-src 'self' 'unsafe-inline'` permits same-origin stylesheets and inline styles.
+- `object-src 'none'` blocks plugin-based embedded content.
+- The page loads its application code from `scripts/main.js`. Its JSON-LD block is structured data, not application JavaScript.
 
-The CSP is delivered through an HTML meta element. This review does not verify response headers or any additional policy configured by the hosting platform.
+Runtime code writes style properties for modal scroll locking, temporary clipboard fallback positioning, and visual effects. Removing `'unsafe-inline'` from `style-src` without redesigning those behaviors may break functionality.
 
-**Recommendation:** Keep the current policy documented accurately. If tightening `style-src` further, first replace runtime style writes with CSS classes or another compatible design, then test dialogs, clipboard fallback, responsive behavior, and motion in real browsers. Do not add nonces or hashes mechanically.
+**Remaining work:** inspect actual deployed response headers and hosting configuration. A meta CSP review alone does not verify all browser-enforced headers or edge configuration.
 
-### 2. Same-origin frontend dependencies
+### 2. Third-party dependencies and reproducibility
 
-The reviewed HTML loads the main stylesheet from `styles/main.css` and application code from `scripts/main.js`. No third-party JavaScript or stylesheet URL is declared in those references.
+The page's application JavaScript and stylesheet are same-origin. The browser-test toolchain is separate and uses npm dependencies pinned in `package.json` and `package-lock.json`. CI installs them with `npm ci`.
 
-**Recommendation:** Preserve the small dependency surface. Pin and review any future third-party dependency before adding it.
+The lockfile makes the tested npm dependency graph reproducible within the supported npm/Node environment. It does not mean the site itself loads Playwright or axe-core in visitors' browsers.
 
-### 3. New-tab links
+**Remaining work:** review dependency advisories and updates through the normal dependency-maintenance process. Do not treat a successful install as a vulnerability audit.
 
-The reviewed email-provider links that open a new tab use `rel="noopener"`.
+### 3. JavaScript DOM sinks
 
-**Recommendation:** Keep `noopener` on links using `target="_blank"`. Add `noreferrer` only when suppressing referrer information is also intended.
+The targeted guard in `scripts/validate_js_security.py` rejects selected patterns:
+- `eval(...)` and `new Function(...)`
+- assignments to `innerHTML` or `outerHTML`
+- `insertAdjacentHTML(...)`
+- `document.write(...)` and `document.writeln(...)`
 
-### 4. DOM construction and user-controlled content
+The scanner blanks comments and single/double-quoted strings before matching. It is deliberately narrow and is not a full JavaScript parser. Template literals, alternate APIs, obfuscation, and unsafe URL/data flows are not comprehensively analyzed.
 
-The prior source review did not identify `innerHTML`, `eval()`, or `document.write()` usage. Continue preferring `textContent` and explicit DOM APIs when constructing interface content. This is a source observation, not proof that every data flow is safe.
+**Recommendation:** continue using `textContent` and explicit DOM APIs for visitor-facing data. Review URL construction and any future untrusted input separately.
 
-**Recommendation:** Validate future externally supplied URLs and avoid inserting untrusted strings as HTML or SVG markup.
+### 4. New-tab links
 
-### 5. Public contact information
+Reviewed email-provider links using `target="_blank"` include `rel="noopener"`.
 
-Contact details embedded in or decoded by frontend code are public to visitors. Encoding such as Base64 is reversible and is not encryption.
+**Recommendation:** preserve `noopener` for new-tab links. Add `noreferrer` only when suppressing referrer information is intended.
 
-**Recommendation:** Never place credentials, API keys, access tokens, or private information in the static site.
+### 5. Public contact data and embedded assets
 
-### 6. Reveal animation regression in the baseline stylesheet
+Contact details and any data decoded by frontend code are public to visitors. Base64 or other encoding is reversible and is not encryption. The embedded WeChat QR image is also publicly retrievable as part of the page source.
 
-The baseline `styles/main.css` ends with a global `.reveal` rule that forces `opacity: 1`, `translate: none`, `scale: 1`, and `rotate: none` using `!important`. Those declarations override the reveal states defined earlier in the stylesheet, so the IntersectionObserver still adds `.in` but the intended scroll-entry animation is visually disabled. The accompanying horizontal-overflow clipping rule is independent and should remain in place.
+**Remaining work:** confirm the original source and licensing/provenance of the QR asset. Never place credentials, API keys, access tokens, or private information in static frontend code.
 
-**Recommendation:** Remove the global reveal override, preserve the horizontal overflow guard, and add a browser regression test that checks a reveal element transitions from its hidden state to its visible state when it enters the viewport.
+### 6. Rust/WebAssembly module
 
-### 7. CI dependency reproducibility
+The Rust module is a demonstration byte-filter/checksum utility, not an encryption implementation. Its rolling checksum is non-cryptographic. The legacy API uses a shared mutable global buffer and is non-reentrant; callers must serialize access. The v2 API uses caller-owned memory but remains an `unsafe` FFI function whose pointer validity and exclusive access requirements must be honored by the caller.
 
-The browser workflow installs exact top-level versions of Playwright and axe-core, but the repository does not currently commit an npm manifest and lockfile for the browser-test toolchain. Exact direct versions reduce drift, but transitive npm dependency resolution is not fully locked across future runs.
+The module is built and published by CI, but the portfolio page does not currently load or call it. Deployment of a WASM artifact is not evidence of runtime integration.
 
-**Recommendation:** Add a reviewed `package.json` and generated `package-lock.json`, then use `npm ci` in CI. Do not hand-author a lockfile; generate and validate it with npm so integrity hashes and the complete dependency graph are correct.
+The volatile overwrite routine is best-effort and does not guarantee erasure of every copy of data.
 
-### 8. Automated checks have limits
+### 7. Browser and accessibility regression tests
 
-Browser smoke tests and axe-core checks detect selected regressions. They do not establish complete keyboard, screen-reader, privacy, browser-compatibility, or security correctness.
+Browser smoke tests run on Chromium, Firefox, and WebKit. They cover selected page behavior, project-subpath asset loading, language persistence, reduced motion, navigation, dialogs, clipboard fallbacks, keyboard focus behavior, and automated accessibility checks.
 
-**Recommendation:** Continue manual keyboard and assistive-technology checks after significant UI changes, and test clipboard and deep-link fallbacks on supported devices.
+**Limitations:** automated checks cannot establish complete keyboard, screen-reader, assistive-technology, privacy, or browser-compatibility correctness. Manual checks remain necessary.
 
-## Validation evidence and limitations
+## Validation evidence
 
-- The reviewed HTML references same-origin `styles/main.css` and `scripts/main.js`.
-- The current CSP contains `script-src 'self'`, `style-src 'self' 'unsafe-inline'`, and `object-src 'none'`.
-- The application code performs runtime style writes; therefore the remaining inline-style allowance is not described as unnecessary.
-- Automated browser and accessibility checks are regression tests, not security certification.
-- No live penetration test, hosting response-header audit, or exhaustive dependency audit was performed as part of this review.
+Post-merge main-branch workflows for revision `8b1f32f3b718dffde571d72ce0d519a9a7568bb6ad59b3c2089782f3157fd07b`:
 
-## Priority plan
+- Quality: [run 53160507504](https://github.com/Tarhadi97/portofolio/actions/runs/53160507504) — success.
+- Browser: [run 53160507532](https://github.com/Tarhadi97/portofolio/actions/runs/53160507532) — success.
+- Deployment: [run 53160507488](https://github.com/Tarhadi97/portofolio/actions/runs/53160507488) — success.
 
-1. **High:** Preserve the restrictive script policy and prevent accidental reintroduction of `'unsafe-inline'` under `script-src`.
-2. **Medium:** Consider replacing runtime style mutations with CSS state classes before attempting to remove `'unsafe-inline'` from `style-src`.
-3. **Medium:** Keep automated CSP and external-link regression checks aligned with the actual policy.
-4. **Ongoing:** Keep secrets out of public frontend code and review future external dependencies and URL handling.
+These checks are limited to their configured assertions. No live penetration test, independent cryptographic review, hosting-header audit, or exhaustive manual accessibility review is claimed.
+
+## Priority follow-up
+
+1. Inspect deployed HTTP response headers and verify the effective CSP and other security headers.
+2. Confirm the QR image's provenance and licensing.
+3. Keep the Rust legacy shared-buffer limitations visible; avoid describing the utility as encryption or secure storage.
+4. Continue reviewing external URLs and visitor-facing data flows when frontend code changes.
+5. Perform manual keyboard and screen-reader checks after significant interface changes.
 
 ## Conclusion
 
-The current policy is materially stronger for scripts than the previous review described: inline executable scripts are not permitted by `script-src`, and embedded objects are explicitly disabled by `object-src 'none'`. Inline styles remain permitted for compatibility with runtime style updates. This review is limited to the inspected source and must not be interpreted as a security certification.
-
-
-## Follow-up: JavaScript dangerous-sink regression guard
-
-The portfolio application source currently builds contact-card elements with DOM APIs and assigns visitor-facing values through text nodes. A targeted static regression guard is added for the main application script.
-
-The guard rejects:
-- eval(...) and new Function(...)
-- assignments to innerHTML or outerHTML
-- insertAdjacentHTML(...)
-- document.write(...) and document.writeln(...)
-
-It blanks comments and single/double-quoted strings before matching to reduce false positives. It is intentionally a narrow pattern-based check, not a JavaScript parser or proof that all data flows are safe. Template literals, obfuscated syntax, and other APIs remain subject to ordinary code review.
-
-The CI workflow runs the guard and its regression tests. Passing the check means only that these specific patterns were not found in the scanned file; it does not establish complete security or replace manual review, accessibility testing, hosting-header inspection, or penetration testing.
+The repository has meaningful automated regression controls, including reproducible browser-test dependencies and multi-engine browser coverage. The current CSP materially restricts script execution, but inline styles remain allowed. The Rust/WASM utility is not cryptographic protection and is not currently integrated into the portfolio page. This review is a source-and-CI assessment only, not a security certification.
