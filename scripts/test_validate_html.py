@@ -1,7 +1,7 @@
-"""Unit tests for the portfolio CSP policy validator."""
+"""Unit tests for portfolio HTML structure and CSP validation."""
 import unittest
 
-from scripts.validate_html import validate_csp
+from scripts.validate_html import validate_csp, validate_html
 
 
 SAFE_POLICY = (
@@ -9,6 +9,14 @@ SAFE_POLICY = (
     "style-src 'self' 'unsafe-inline'; img-src 'self' data:; "
     "base-uri 'none'; form-action 'none'; object-src 'none'"
 )
+VALID_HTML = """<!doctype html>
+<html lang="id">
+<head>
+<title>Portfolio test</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="%s">
+</head><body><img src="photo.png" alt="Portrait"><a href="#about">About</a><section id="about"></section></body>
+</html>""" % SAFE_POLICY
 
 
 class ContentSecurityPolicyTests(unittest.TestCase):
@@ -32,8 +40,7 @@ class ContentSecurityPolicyTests(unittest.TestCase):
         self.assertTrue(validate_csp([SAFE_POLICY, SAFE_POLICY]))
 
     def test_rejects_duplicate_directives(self):
-        policy = SAFE_POLICY + "; script-src 'self'"
-        self.assertTrue(any("duplicate CSP directive" in problem for problem in validate_csp([policy])))
+        self.assertTrue(any("duplicate CSP directive" in problem for problem in validate_csp([SAFE_POLICY + "; script-src 'self'"])))
 
     def test_rejects_wildcard_style_source(self):
         policy = SAFE_POLICY.replace("style-src 'self' 'unsafe-inline'", "style-src 'self' 'unsafe-inline' *")
@@ -56,14 +63,62 @@ class ContentSecurityPolicyTests(unittest.TestCase):
         self.assertTrue(any("default-src" in problem for problem in validate_csp([policy])))
 
     def test_rejects_unreviewed_connect_src_directive(self):
-        policy = SAFE_POLICY + "; connect-src https:"
-        self.assertTrue(any("unexpected CSP directive: connect-src" in problem
-                            for problem in validate_csp([policy])))
+        self.assertTrue(any("unexpected CSP directive: connect-src" in problem for problem in validate_csp([SAFE_POLICY + "; connect-src https:"])))
 
     def test_rejects_unreviewed_report_uri_directive(self):
-        policy = SAFE_POLICY + "; report-uri https://example.invalid/csp"
-        self.assertTrue(any("unexpected CSP directive: report-uri" in problem
-                            for problem in validate_csp([policy])))
+        self.assertTrue(any("unexpected CSP directive: report-uri" in problem for problem in validate_csp([SAFE_POLICY + "; report-uri https://example.invalid/csp"])))
+
+
+class PortfolioHtmlTests(unittest.TestCase):
+    def test_accepts_valid_minimal_document(self):
+        self.assertTrue(all(not problems for problems in validate_html(VALID_HTML).values()))
+
+    def test_rejects_missing_language(self):
+        self.assertTrue(validate_html(VALID_HTML.replace('<html lang="id">', '<html>'))["HTML language attribute"])
+
+    def test_rejects_empty_language(self):
+        self.assertTrue(validate_html(VALID_HTML.replace('lang="id"', 'lang=""'))["HTML language attribute"])
+
+    def test_rejects_missing_title(self):
+        self.assertTrue(validate_html(VALID_HTML.replace("<title>Portfolio test</title>", ""))["document title"])
+
+    def test_rejects_empty_title(self):
+        self.assertTrue(validate_html(VALID_HTML.replace("Portfolio test", "   "))["document title"])
+
+    def test_rejects_missing_viewport(self):
+        self.assertTrue(validate_html(VALID_HTML.replace('<meta name="viewport" content="width=device-width, initial-scale=1">', ""))["viewport metadata"])
+
+    def test_rejects_duplicate_viewport(self):
+        duplicate = '<meta name="viewport" content="width=device-width">'
+        html = VALID_HTML.replace("</head>", duplicate + "</head>")
+        self.assertTrue(validate_html(html)["viewport metadata"])
+
+    def test_rejects_missing_image_alt(self):
+        html = VALID_HTML.replace(' alt="Portrait"', "")
+        self.assertTrue(validate_html(html)["img elements missing alt attributes"])
+
+    def test_rejects_new_tab_without_noopener(self):
+        html = VALID_HTML.replace('href="#about"', 'href="https://example.com" target="_blank"')
+        self.assertTrue(validate_html(html)["target=_blank links missing noopener"])
+
+    def test_accepts_new_tab_with_noopener(self):
+        html = VALID_HTML.replace('href="#about"', 'href="https://example.com" target="_blank" rel="noopener noreferrer"')
+        self.assertFalse(validate_html(html)["target=_blank links missing noopener"])
+
+    def test_rejects_duplicate_ids(self):
+        html = VALID_HTML.replace('<section id="about">', '<section id="about"><div id="about">')
+        self.assertTrue(validate_html(html)["duplicate HTML id attributes"])
+
+    def test_rejects_broken_fragment(self):
+        html = VALID_HTML.replace('href="#about"', 'href="#missing"')
+        self.assertTrue(validate_html(html)["fragment links without matching id"])
+
+    def test_rejects_duplicate_attributes(self):
+        html = VALID_HTML.replace('<img src="photo.png"', '<img src="photo.png" src="other.png"')
+        self.assertTrue(validate_html(html)["duplicate attributes"])
+
+    def test_rejects_missing_doctype(self):
+        self.assertTrue(validate_html(VALID_HTML.replace("<!doctype html>", ""))["HTML5 doctype"])
 
 
 if __name__ == "__main__":
