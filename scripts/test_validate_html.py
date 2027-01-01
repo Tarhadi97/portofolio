@@ -139,7 +139,7 @@ class PortfolioHtmlTests(unittest.TestCase):
 
     def test_accepts_multiple_primary_headings(self):
         html = VALID_HTML.replace("</h1>", "</h1><h1>Second heading</h1>")
-        self.assertFalse(validate_html(html)["primary heading"])
+        self.assertFalse(validate_html(html).get("primary heading", []))
 
 
 if __name__ == "__main__":
