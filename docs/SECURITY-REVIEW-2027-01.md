@@ -90,3 +90,18 @@ Browser smoke tests and axe-core checks detect selected regressions. They do not
 ## Conclusion
 
 The current policy is materially stronger for scripts than the previous review described: inline executable scripts are not permitted by `script-src`, and embedded objects are explicitly disabled by `object-src 'none'`. Inline styles remain permitted for compatibility with runtime style updates. This review is limited to the inspected source and must not be interpreted as a security certification.
+
+
+## Follow-up: JavaScript dangerous-sink regression guard
+
+The portfolio application source currently builds contact-card elements with DOM APIs and assigns visitor-facing values through text nodes. A targeted static regression guard is added for the main application script.
+
+The guard rejects:
+- eval(...) and new Function(...)
+- assignments to innerHTML or outerHTML
+- insertAdjacentHTML(...)
+- document.write(...) and document.writeln(...)
+
+It blanks comments and single/double-quoted strings before matching to reduce false positives. It is intentionally a narrow pattern-based check, not a JavaScript parser or proof that all data flows are safe. Template literals, obfuscated syntax, and other APIs remain subject to ordinary code review.
+
+The CI workflow runs the guard and its regression tests. Passing the check means only that these specific patterns were not found in the scanned file; it does not establish complete security or replace manual review, accessibility testing, hosting-header inspection, or penetration testing.

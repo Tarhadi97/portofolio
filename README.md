@@ -110,7 +110,7 @@ target/wasm32-unknown-unknown/release/
 
 GitHub Actions menjalankan tiga workflow dengan tanggung jawab berbeda:
 
-1. **Portfolio Quality Checks** (`.github/workflows/quality.yml`) — berjalan pada pull request ke `main` dan push ke `main`. Memeriksa struktur HTML, aturan CSP, metadata SEO dasar, regression test HTML/CSP, sintaks JavaScript inline, keberadaan aset lokal HTML/CSS, Python validation scripts, metadata Cargo, format Rust, seluruh target unit test, Clippy host/WASM, dan build WebAssembly.
+1. **Portfolio Quality Checks** (`.github/workflows/quality.yml`) — berjalan pada pull request ke `main` dan push ke `main`. Memeriksa struktur HTML, aturan CSP, metadata SEO dasar, regression test HTML/CSP, sintaks JavaScript inline, guard terhadap sink JavaScript berisiko, keberadaan aset lokal HTML/CSS, Python validation scripts, metadata Cargo, format Rust, seluruh target unit test, Clippy host/WASM, dan build WebAssembly.
 2. **Browser smoke tests** (`.github/workflows/browser-smoke.yml`) — berjalan pada pull request ke `main` dan push ke `main`. Menjalankan smoke test pada Chromium, Firefox, dan WebKit, termasuk pemeriksaan reveal, clipboard, navigasi, dialog, delapan lebar viewport, serta pemeriksaan aksesibilitas otomatis yang tercakup dalam skrip browser.
 3. **Deploy Rust Wasm** (`.github/workflows/rust.yml`) — berjalan ketika ada push ke `main`. Memastikan hanya satu artefak WASM yang dipaketkan, memvalidasi magic header WASM, menerbitkan hasil ke GitHub Pages, lalu memeriksa HTML, CSS, JavaScript, dan WASM pada website live.
 
