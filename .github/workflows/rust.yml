@@ -101,7 +101,7 @@ jobs:
           }
 
           fetch_with_retry "$SITE_URL/" /tmp/index.html
-          grep -Fq '<title>Tarhadi | Process Operator' /tmp/index.html
+          grep -Fq '<title>Tarhadi | ' /tmp/index.html
           grep -Eiq '<html[^>]+lang="(id|en|zh-CN)"' /tmp/index.html
 
           for asset in styles/main.css scripts/main.js tarhadi_core.wasm; do

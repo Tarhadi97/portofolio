@@ -6,7 +6,7 @@ from scripts.validate_html import validate_csp, validate_html
 
 SAFE_POLICY = (
     "default-src 'none'; script-src 'self'; "
-    "style-src 'self' 'unsafe-inline'; img-src 'self' data:; "
+    "style-src 'self'; img-src 'self' data:; "
     "base-uri 'none'; form-action 'none'; object-src 'none'"
 )
 VALID_HTML = """<!doctype html>
@@ -44,7 +44,11 @@ class ContentSecurityPolicyTests(unittest.TestCase):
         self.assertTrue(any("duplicate CSP directive" in problem for problem in validate_csp([SAFE_POLICY + "; script-src 'self'"])))
 
     def test_rejects_wildcard_style_source(self):
-        policy = SAFE_POLICY.replace("style-src 'self' 'unsafe-inline'", "style-src 'self' 'unsafe-inline' *")
+        policy = SAFE_POLICY.replace("style-src 'self'", "style-src 'self' *")
+        self.assertTrue(any("style-src" in problem for problem in validate_csp([policy])))
+
+    def test_rejects_inline_styles(self):
+        policy = SAFE_POLICY.replace("style-src 'self'", "style-src 'self' 'unsafe-inline'")
         self.assertTrue(any("style-src" in problem for problem in validate_csp([policy])))
 
     def test_requires_restrictive_default_source(self):

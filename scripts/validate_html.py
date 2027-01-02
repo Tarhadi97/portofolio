@@ -95,8 +95,8 @@ def validate_csp(policies):
     expected = {
         "default-src": {"'none'"},
         "script-src": {"'self'"},
-        # Inline styles are currently needed by documented runtime style mutations.
-        "style-src": {"'self'", "'unsafe-inline'"},
+        # Runtime changes use element.style properties, which CSP allows without 'unsafe-inline'.
+        "style-src": {"'self'"},
         "img-src": {"'self'", "data:"},
         "base-uri": {"'none'"},
         "form-action": {"'none'"},

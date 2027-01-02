@@ -15,7 +15,7 @@ Website menyediakan pilihan bahasa Indonesia, English, dan 中文. Halaman utama
 - **Tampilan responsif:** layout menyesuaikan perangkat desktop maupun mobile.
 - **Multibahasa:** konten tersedia dalam bahasa Indonesia, English, dan 中文.
 - **Aksesibilitas:** mendukung navigasi keyboard, preferensi reduced motion, serta fallback ringkasan profil tanpa JavaScript.
-- **CV:** halaman menyediakan tata letak yang disiapkan untuk pencetakan.
+- **CV:** CV lengkap ada di profil LinkedIn (kartu LinkedIn di bagian Kontak).
 
 ## Proyek
 
@@ -66,7 +66,7 @@ portofolio/
 Library Rust menyediakan dua jalur API:
 
 - **API v2 `sanitize_buffer_v2`:** menerima buffer milik pemanggil, panjang yang akan diproses, kapasitas yang dideklarasikan, seed checksum, dan pointer keluaran checksum. API ini tidak memakai buffer global lama.
-- **API legacy:** `alloc_bus`, `quantum_seal_and_sanitize`, dan `purge_memory` tetap tersedia untuk menjaga kompatibilitas ABI. Jalur legacy masih memakai buffer global 256 byte yang dibagi antar-pemanggil dan tidak reentrant.
+- **API legacy:** `alloc_bus`, `sanitize_shared_buffer` (nama baru agar tidak menyiratkan enkripsi), dan `purge_memory` tetap tersedia. Jalur legacy masih memakai buffer global 256 byte yang dibagi antar-pemanggil dan tidak reentrant.
 
 Status hasil API v2:
 
