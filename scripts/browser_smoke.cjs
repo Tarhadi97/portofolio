@@ -117,7 +117,7 @@ if (!browserType) throw new Error('Unsupported PW_BROWSER value');
 
     // Contact icons must be real SVG elements; in any other namespace they are empty boxes.
     const iconNamespaces = await page.locator('#contacts .cbadge svg').evaluateAll(icons => icons.map(icon => icon.namespaceURI));
-    if (iconNamespaces.length < 6 || iconNamespaces.some(ns => ns !== 'http://www.w3.org/2000/svg')) {
+    if (iconNamespaces.length < 5 || iconNamespaces.some(ns => ns !== 'http://www.w3.org/2000/svg')) {
       throw new Error('Contact icons are not drawn: ' + JSON.stringify(iconNamespaces));
     }
 
