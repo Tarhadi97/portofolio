@@ -446,7 +446,6 @@
   .skip{position:fixed;left:12px;top:-60px;z-index:100;padding:10px 16px;border-radius:12px;background:var(--accent);color:var(--accent-ink);font-weight:700;text-decoration:none;transition:top .2s}
   .skip:focus{top:12px}
   main:focus{outline:none}
-  section[id],header[id]{scroll-margin-top:68px}
   .links a[aria-current="true"]{color:var(--accent);box-shadow:inset 0 -2px 0 var(--accent)}
   html.idle *,html.idle *::before,html.idle *::after{animation-play-state:paused!important}
   .scene.off .cube,.scene.off .orbit{animation-play-state:paused}

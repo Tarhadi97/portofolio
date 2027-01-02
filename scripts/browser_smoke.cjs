@@ -133,6 +133,15 @@ if (!browserType) throw new Error('Unsupported PW_BROWSER value');
       throw new Error('Mobile navigation did not close after selecting a link');
     }
 
+    // Menu links must land just below the sticky header, not a header-height further down.
+    await page.evaluate(() => window.scrollTo({ top: 0, behavior: 'instant' }));
+    await menuButton.click();
+    await navLinks.locator('a[href="#proses"]').click();
+    await page.waitForFunction(() => {
+      const top = document.getElementById('proses').getBoundingClientRect().top;
+      return top >= 0 && top <= 80;
+    }, null, { timeout: 5000 });
+
     // Contact dialogs must open, close with Escape, and restore focus.
     const emailCard = page.locator('#contacts a[data-brand="email"]');
     await page.evaluate(() => { document.body.style.overflow = 'clip'; });
