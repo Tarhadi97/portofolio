@@ -38,7 +38,7 @@
       p5_t:"Pengendalian mutu", p5_d:"Hasil diperiksa. Penyimpangan parameter dicatat dan dikoreksi agar produk berikutnya tetap sesuai standar.",
       s_eb:"Keahlian", s_h:"Kompetensi dan area pengembangan", s_f:"Pengalaman manufaktur", s_t:"Teknologi dan software engineering",
       sf1:"Operasi sistem kontrol proses", sf2:"Monitoring parameter produksi", sf4:"Penanganan bahan kimia", sf5:"Perakitan elektronik", sf6:"Painting & finishing", sf7:"Packaging",
-      s_leg:"Label belajar = area yang masih aktif dipelajari; bukan klaim kemahiran profesional.",
+      s_leg:"Bingkai putus-putus = area yang masih aktif dipelajari; bukan klaim kemahiran profesional.",
       c_eb:"Kontak", c_h:"Mari terhubung", c_sub:"Terbuka untuk diskusi profesional, kolaborasi, masukan teknis, dan peluang pengembangan. Silakan hubungi saya melalui kanal berikut.", f_top:"Ke atas ↑", f_built:"Dibuat dengan penuh dedikasi. Seluruh hak cipta dilindungi.", project_eb:"Proyek dan praktik", project_h:"Belajar dengan membangun dan menguji", project_sub:"Beberapa pekerjaan yang menunjukkan proses belajar, praktik rekayasa perangkat lunak, dan perhatian pada dokumentasi serta validasi.", project_1_t:"AEGIS Zero", project_1_d:"Repositori eksplorasi rekayasa perangkat lunak berbasis Rust. Lihat kode dan dokumentasi proyek untuk memahami implementasi serta batasan yang tercatat.", project_1_meta:"Proyek pengembangan · Status dan validasi mengikuti repositori", project_1_link:"Lihat repositori", project_2_t:"Portfolio Engineering", project_2_d:"Website portofolio statis dengan dukungan tiga bahasa, desain responsif, tema adaptif, validasi HTML, dan pengujian browser otomatis.", project_2_meta:"HTML · CSS · JavaScript · GitHub Actions · Playwright", project_2_link:"Lihat kode website"
     },
     en: {
@@ -76,7 +76,7 @@
       p5_t:"Quality control", p5_d:"Results are inspected. Parameter deviations are logged and corrected so the next product stays in spec.",
       s_eb:"Skills", s_h:"Competencies and learning areas", s_f:"Manufacturing experience", s_t:"Technology and software engineering",
       sf1:"Process control system operation", sf2:"Production parameter monitoring", sf4:"Chemical handling", sf5:"Electronics assembly", sf6:"Painting & finishing", sf7:"Packaging",
-      s_leg:"Learning label = an area I am actively developing, not a claim of professional mastery.",
+      s_leg:"Dashed outline = an area I am actively developing, not a claim of professional mastery.",
       c_eb:"Contact", c_h:"Let's connect", c_sub:"Open to professional discussions, collaboration, technical feedback, and development opportunities. Feel free to reach out through the channels below.", f_top:"Back to top ↑", f_built:"Crafted with care. All rights reserved.", project_eb:"Projects and practice", project_h:"Learning by building and testing", project_sub:"Selected work that reflects my learning process, software engineering practice, and focus on documentation and validation.", project_1_t:"AEGIS Zero", project_1_d:"A Rust-based software engineering exploration repository. Review the project code and documentation for its implementation and stated limitations.", project_1_meta:"Development project · Status and validation are documented in the repository", project_1_link:"View repository", project_2_t:"Portfolio Engineering", project_2_d:"A static portfolio website with three-language support, responsive design, adaptive themes, HTML validation, and automated browser testing.", project_2_meta:"HTML · CSS · JavaScript · GitHub Actions · Playwright", project_2_link:"View website code"
     },
     zh: {
@@ -114,7 +114,7 @@
       p5_t:"质量控制", p5_d:"检查结果。参数偏差会被记录并纠正，确保后续产品符合标准。",
       s_eb:"技能", s_h:"能力与学习方向", s_f:"制造业经验", s_t:"技术与软件工程",
       sf1:"过程控制系统操作", sf2:"生产参数监控", sf4:"化学品处理", sf5:"电子装配", sf6:"喷涂与表面处理", sf7:"包装",
-      s_leg:"学习中表示正在持续提升的领域，并不代表已达到专业熟练水平。",
+      s_leg:"虚线边框表示正在持续提升的领域，并不代表已达到专业熟练水平。",
       c_eb:"联系", c_h:"保持联系", c_sub:"欢迎专业交流、合作、技术建议与发展机会。您可以通过以下方式联系我。", f_top:"回到顶部 ↑", f_built:"用心打造。版权所有。", project_eb:"项目与实践", project_h:"通过构建与测试来学习", project_sub:"以下项目体现我的学习过程、软件工程实践，以及对文档和验证的重视。", project_1_t:"AEGIS Zero", project_1_d:"一个基于 Rust 的软件工程探索仓库。具体实现与已记录的限制请参阅项目代码和文档。", project_1_meta:"开发项目 · 状态与验证信息以仓库记录为准", project_1_link:"查看仓库", project_2_t:"Portfolio Engineering", project_2_d:"一个静态个人作品集网站，支持三种语言、响应式布局、自适应主题、HTML 验证和自动化浏览器测试。", project_2_meta:"HTML · CSS · JavaScript · GitHub Actions · Playwright", project_2_link:"查看网站代码"
     }
   };
