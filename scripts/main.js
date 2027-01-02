@@ -221,7 +221,7 @@
     tiktok:    "",
     youtube:   "",
     opensea:   "https://opensea.io/collection/therealhadinft97",
-    github:    "Tarhadi97"
+    github:    ""
   };
 
   function isUrl(v){ return /^https?:\/\//i.test(v); }
