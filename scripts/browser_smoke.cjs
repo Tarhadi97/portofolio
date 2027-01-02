@@ -13,8 +13,8 @@ if (!browserType) throw new Error('Unsupported PW_BROWSER value');
   page.on('response', response => { if (response.status() >= 400) badResponses.push(response.status() + ' ' + response.url()); });
   await page.addInitScript(() => {
     Object.defineProperty(navigator, 'clipboard', { configurable: true, value: undefined });
-    window.__printCalls = 0;
-    window.print = () => { window.__printCalls += 1; };
+    window.__cspViolations = [];
+    document.addEventListener('securitypolicyviolation', event => window.__cspViolations.push(event.violatedDirective));
     document.execCommand = command => {
       if (command === 'copy') {
         window.__copyCalls = (window.__copyCalls || 0) + 1;
@@ -109,10 +109,16 @@ if (!browserType) throw new Error('Unsupported PW_BROWSER value');
     await page.emulateMedia({ reducedMotion: 'no-preference' });
 
 
-    // Print action must call the browser print API.
-    await page.locator('#printBtn').click();
-    if (await page.evaluate(() => window.__printCalls) !== 1) {
-      throw new Error('Print button did not invoke window.print exactly once');
+    // The CV lives on LinkedIn: exactly one visible link there, labelled as the CV.
+    const linkedInLinks = await page.locator('a[href^="https://www.linkedin.com/"]:visible').allTextContents();
+    if (linkedInLinks.length !== 1 || !linkedInLinks[0].includes('CV')) {
+      throw new Error('Expected one visible LinkedIn CV link: ' + JSON.stringify(linkedInLinks));
+    }
+
+    // Contact icons must be real SVG elements; in any other namespace they are empty boxes.
+    const iconNamespaces = await page.locator('#contacts .cbadge svg').evaluateAll(icons => icons.map(icon => icon.namespaceURI));
+    if (iconNamespaces.length < 6 || iconNamespaces.some(ns => ns !== 'http://www.w3.org/2000/svg')) {
+      throw new Error('Contact icons are not drawn: ' + JSON.stringify(iconNamespaces));
     }
 
     // Mobile navigation must open and close predictably.
@@ -244,6 +250,11 @@ if (!browserType) throw new Error('Unsupported PW_BROWSER value');
     }
 
 
+    const cspViolations = await page.evaluate(() => window.__cspViolations);
+    if (cspViolations.length) {
+      throw new Error('Content Security Policy violations: ' + cspViolations.join(', '));
+    }
+
     // Reveal all off-screen content before the accessibility scan. Hidden reveal
     // elements are intentionally opacity: 0 until observed; scanning them mid-state
     // produces misleading contrast failures for text that is not currently rendered.
@@ -257,6 +268,11 @@ if (!browserType) throw new Error('Unsupported PW_BROWSER value');
     const accessibility = [];
     for (const colorScheme of ['light', 'dark']) {
       await page.emulateMedia({ colorScheme });
+      // A theme change starts CSS transitions; scanning mid-way reports false contrast failures.
+      await page.waitForTimeout(100);
+      await page.evaluate(() => Promise.allSettled(document.getAnimations()
+        .filter(animation => animation instanceof CSSTransition)
+        .map(animation => animation.finished)));
       const themeState = await page.evaluate(() => ({
         colorScheme: getComputedStyle(document.documentElement).colorScheme,
         background: getComputedStyle(document.documentElement).getPropertyValue('--bg').trim().toLowerCase(),
@@ -311,7 +327,7 @@ if (!browserType) throw new Error('Unsupported PW_BROWSER value');
       throw new Error('Failed asset requests: ' + JSON.stringify({ failedRequests, badResponses }));
     }
 
-    console.log('PASS (' + (process.env.PW_BROWSER || 'chromium') + '): GitHub Pages subpath assets, scroll reveal, language switching, print action, clipboard success/failure feedback, WeChat QR image decode, navigation, dialogs, 8 responsive widths, WCAG axe scan, and browser runtime');
+    console.log('PASS (' + (process.env.PW_BROWSER || 'chromium') + '): GitHub Pages subpath assets, scroll reveal, language switching, CV link, contact icons, clipboard success/failure feedback, WeChat QR image decode, navigation, dialogs, 8 responsive widths, WCAG axe scan, and browser runtime');
   } finally {
     await browser.close();
   }

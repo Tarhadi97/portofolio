@@ -3,7 +3,7 @@
 //! # Security contract
 //!
 //! This module is a demonstration utility, not an encryption implementation.
-//! `quantum_seal_and_sanitize` filters bytes and computes a non-cryptographic
+//! `sanitize_shared_buffer` filters bytes and computes a non-cryptographic
 //! rolling checksum. It does not provide confidentiality, authentication,
 //! key derivation, or post-quantum security.
 //!
@@ -121,10 +121,10 @@ pub extern "C" fn alloc_bus() -> *mut u8 {
 }
 
 /// Sanitizes up to 256 bytes in the shared legacy buffer and returns a
-/// non-cryptographic rolling checksum. This function is retained for ABI
-/// compatibility; new integrations should use `sanitize_buffer_v2`.
+/// non-cryptographic rolling checksum. It is not encryption. New
+/// integrations should use `sanitize_buffer_v2`.
 #[no_mangle]
-pub extern "C" fn quantum_seal_and_sanitize(len: usize, entropy: u64) -> u64 {
+pub extern "C" fn sanitize_shared_buffer(len: usize, entropy: u64) -> u64 {
     let limit = core::cmp::min(len, BUFFER_CAPACITY);
     let ptr = addr_of_mut!(MEM_BUS) as *mut u8;
 

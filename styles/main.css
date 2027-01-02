@@ -29,7 +29,7 @@
   .links a{color:var(--muted);text-decoration:none;font-size:14px;padding:6px 11px;border-radius:999px;white-space:nowrap}
   .links a:hover{color:var(--text);background:var(--card)}
   .lang{display:flex;border:1px solid var(--line);border-radius:999px;overflow:hidden;background:var(--card)}
-  .lang button{border:0;border-radius:0;background:transparent;color:var(--muted);padding:6px 11px;font:700 13px var(--sans);cursor:pointer}
+  .lang button{border:0;border-radius:0;background:transparent;color:var(--muted);padding:6px 11px;min-height:40px;font:700 13px var(--sans);cursor:pointer}
   .lang button[aria-pressed="true"]{background:linear-gradient(135deg,var(--accent2),var(--accent));color:var(--accent-ink)}
   @media (max-width:700px){ .links{display:none} }
 
@@ -235,9 +235,6 @@
   #waBtn{background:#25D366;border-color:transparent;color:#04210f}
   #waBtn:hover{color:#04210f;filter:brightness(1.06)}
   #waBtn:active{background:#128C7E;color:#fff}
-  #printBtn{border-color:var(--c3);color:var(--c3)}
-  #printBtn:hover{background:color-mix(in srgb,var(--c3) 16%,var(--card));color:var(--c3);border-color:var(--c3)}
-  #printBtn:active{background:var(--c3);color:#fff;border-color:var(--c3)}
   .lang button:active{background:var(--c3);color:#fff}
   .links a:hover{color:var(--c4)}
   .links a:active{background:var(--c4);color:#06202c}
@@ -555,4 +552,11 @@ section::before {
 :focus-visible { outline-color: var(--accent); }
 @media (prefers-reduced-motion: reduce) {
   .mono, .fab, .ccard .cbadge { animation: none !important; }
+}
+
+/* Light theme: small coloured labels need darker text to stay readable (WCAG AA). */
+@media (prefers-color-scheme: light) {
+  .tl .when { color: color-mix(in srgb, var(--k, var(--accent)) 80%, #000); }
+  .road li:nth-child(2) .rl { color: color-mix(in srgb, var(--c4) 80%, #000); }
+  .road li:nth-child(3) .rl { color: color-mix(in srgb, var(--c2) 80%, #000); }
 }

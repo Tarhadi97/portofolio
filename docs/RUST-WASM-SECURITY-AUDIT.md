@@ -9,7 +9,7 @@
 The Rust module exposes three C ABI functions:
 
 - `alloc_bus()` returns a mutable pointer to one process-global 256-byte buffer.
-- `quantum_seal_and_sanitize(len, entropy)` processes at most 256 bytes and returns a rolling checksum.
+- `sanitize_shared_buffer(len, entropy)` processes at most 256 bytes and returns a rolling checksum.
 - `purge_memory()` performs volatile zero writes across the buffer.
 
 The implementation is explicitly not encryption, authentication, or post-quantum cryptography. The checksum is non-cryptographic, and the entropy argument only seeds its initial state.
@@ -30,7 +30,7 @@ The implementation is explicitly not encryption, authentication, or post-quantum
 
 ### 3. Processing length is bounded internally
 
-`quantum_seal_and_sanitize` clamps its own processing length to the 256-byte capacity before creating a mutable slice. This reduces the risk of that function processing beyond the buffer, provided the global buffer is otherwise accessed according to the documented contract.
+`sanitize_shared_buffer` clamps its own processing length to the 256-byte capacity before creating a mutable slice. This reduces the risk of that function processing beyond the buffer, provided the global buffer is otherwise accessed according to the documented contract.
 
 **Status:** positive control; not a complete solution to the raw-pointer risks above.
 

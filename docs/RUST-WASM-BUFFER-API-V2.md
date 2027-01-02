@@ -31,8 +31,8 @@ allocation contains at least `len` bytes, provide a properly aligned writable
 checksum pointer, and prevent concurrent access while the function runs.
 Checking the declared capacity cannot validate an arbitrary foreign pointer.
 
-The legacy exports `alloc_bus`, `quantum_seal_and_sanitize`, and
-`purge_memory` remain available for ABI compatibility. The legacy buffer is
+The legacy exports `alloc_bus`, `sanitize_shared_buffer` (renamed because the
+old name implied encryption), and `purge_memory` remain available. The legacy buffer is
 still global, shared, and non-reentrant. New integrations should prefer v2.
 
 This module only filters bytes and calculates a non-cryptographic rolling
